@@ -1,4 +1,37 @@
 package es.decroly.biblioteca.dto.Libro;
 
-public class LibroCrearDto {
+import jakarta.validation.constraints.*;
+import lombok.Builder;
+import lombok.Data;
+import org.hibernate.type.descriptor.jdbc.LocalDateJdbcType;
+import org.hibernate.validator.constraints.ISBN;
+import org.hibernate.validator.constraints.UniqueElements;
+
+import java.time.LocalDate;
+
+public record LibroCrearDto(
+        @NotBlank
+        @UniqueElements
+        @ISBN
+        String ISBN,
+
+        @NotBlank
+        @Size(min = 3)
+        @Pattern(regexp = "^[\\p{L}\\p{M}][\\p{L}\\p{M} '-]*$",
+                message = "El titulo del libro solo puede contener letras, espacios, apóstrofes y guiones")
+        String titulo,
+
+        @NotBlank
+        @Pattern(regexp = "^[\\p{L}\\p{M}][\\p{L}\\p{M} '-]*$",
+                message = "El nombre del autor solo puede contener letras, espacios, apóstrofes y guiones")
+        String autor,
+
+        @Min(value = 1000, message = "El año debe ser como mínimo 1000")
+        @Max(value = 2026, message = "El año no puede ser superior al año actual")
+        int anioPublicacion,
+
+        @NotBlank
+        Long categoriaId
+
+) {
 }

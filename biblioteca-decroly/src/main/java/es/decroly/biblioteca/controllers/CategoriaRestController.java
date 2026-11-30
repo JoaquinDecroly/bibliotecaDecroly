@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -74,7 +75,7 @@ public class CategoriaRestController {
     @ApiResponse(responseCode = "404", description = "Categoría no encontrada",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @GetMapping("/{id}")
-    public Categoria getCategoriaById(@PathVariable Long id) {
+    public Categoria getCategoriaById( @Valid @PathVariable Long id) {
         return categoriaService.buscarPorId(id);
     }
 
@@ -91,7 +92,7 @@ public class CategoriaRestController {
     @ApiResponse(responseCode = "404", description = "Categoría no encontrada",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @GetMapping("/{id}/libros")
-    public List<Libro> listarLibrosCategoria(@PathVariable Long id){
+    public List<Libro> listarLibrosCategoria(@Valid @PathVariable Long id){
         return libroService.obtenerLibrosDeCategoria(id);
     }
 
@@ -111,7 +112,7 @@ public class CategoriaRestController {
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Categoria add(@RequestBody CategoriaPeticionDto dto) {
+    public Categoria add(@Valid @RequestBody CategoriaPeticionDto dto) {
         return categoriaService.crear(dto);
     }
 
@@ -133,7 +134,7 @@ public class CategoriaRestController {
     @ApiResponse(responseCode = "409", description = "Otra categoría ya tiene ese nombre",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PutMapping("/{id}")
-    public Categoria modProd(@PathVariable Long id, @RequestBody CategoriaPeticionDto dto) {
+    public Categoria modProd(@Valid @PathVariable Long id, @Valid @RequestBody CategoriaPeticionDto dto) {
         return categoriaService.modificar(id, dto);
     }
 
@@ -150,7 +151,7 @@ public class CategoriaRestController {
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void remove(@PathVariable Long id) {
+    public void remove(@Valid  @PathVariable Long id) {
         categoriaService.eliminar(id);
     }
 }

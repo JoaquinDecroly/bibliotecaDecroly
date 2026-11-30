@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -73,7 +74,7 @@ public class LibroRestController {
     @GetMapping
     public List<Libro> listarLibros(
             @Parameter(description = "Texto que debe contener el autor", example = "king")
-            @RequestParam(required = false) String autor) {
+            @Valid @RequestParam(required = false) String autor) {
         return libroService.listarLibrosDeAutor(autor);
     }
 
@@ -90,7 +91,7 @@ public class LibroRestController {
     @ApiResponse(responseCode = "404", description = "Libro no encontrado",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @GetMapping("/{id}")
-    public Libro getLibroById(@PathVariable Long id) {
+    public Libro getLibroById(@Valid @PathVariable Long id) {
         return libroService.buscarPorId(id);
     }
 
@@ -110,7 +111,7 @@ public class LibroRestController {
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Libro add(@RequestBody LibroPeticionDto dto) {
+    public Libro add(@Valid @RequestBody LibroPeticionDto dto) {
         return libroService.crear(dto);
     }
 
@@ -132,7 +133,7 @@ public class LibroRestController {
     @ApiResponse(responseCode = "409", description = "Otro libro ya tiene ese ISBN",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PutMapping("/{id}")
-    public Libro modProd(@PathVariable Long id, @RequestBody LibroPeticionDto dto) {
+    public Libro modProd(@Valid @PathVariable Long id, @Valid @RequestBody LibroPeticionDto dto) {
         return libroService.modificar(id, dto);
     }
 
@@ -149,7 +150,7 @@ public class LibroRestController {
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void remove(@PathVariable Long id) {
+    public void remove(@Valid @PathVariable Long id) {
         libroService.eliminar(id);
     }
 }
