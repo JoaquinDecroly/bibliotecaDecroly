@@ -1,7 +1,7 @@
 package es.decroly.biblioteca.controllers;
 
 import es.decroly.biblioteca.domain.Libro;
-import es.decroly.biblioteca.dto.LibroPeticionDto;
+import es.decroly.biblioteca.dto.Libro.LibroPeticionDto;
 import es.decroly.biblioteca.services.libro.LibroService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

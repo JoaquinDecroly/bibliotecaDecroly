@@ -1,4 +1,4 @@
-package es.decroly.biblioteca.dto;
+package es.decroly.biblioteca.dto.Libro;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;

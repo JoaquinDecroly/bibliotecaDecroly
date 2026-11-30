@@ -2,7 +2,7 @@ package es.decroly.biblioteca.services.categoria;
 
 import es.decroly.biblioteca.config.BibliotecaProperties;
 import es.decroly.biblioteca.domain.Categoria;
-import es.decroly.biblioteca.dto.CategoriaPeticionDto;
+import es.decroly.biblioteca.dto.Categoria.CategoriaPeticionDto;
 import es.decroly.biblioteca.exceptions.BadRequestException;
 import es.decroly.biblioteca.exceptions.ConflictoException;
 import es.decroly.biblioteca.exceptions.NotFoundException;

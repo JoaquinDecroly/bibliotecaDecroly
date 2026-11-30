@@ -2,7 +2,7 @@ package es.decroly.biblioteca.controllers;
 
 import es.decroly.biblioteca.domain.Categoria;
 import es.decroly.biblioteca.domain.Libro;
-import es.decroly.biblioteca.dto.CategoriaPeticionDto;
+import es.decroly.biblioteca.dto.Categoria.CategoriaPeticionDto;
 import es.decroly.biblioteca.services.categoria.CategoriaService;
 import es.decroly.biblioteca.services.libro.LibroService;
 import io.swagger.v3.oas.annotations.Operation;

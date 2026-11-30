@@ -1,7 +1,7 @@
 package es.decroly.biblioteca.services.libro;
 
 import es.decroly.biblioteca.domain.Libro;
-import es.decroly.biblioteca.dto.LibroPeticionDto;
+import es.decroly.biblioteca.dto.Libro.LibroPeticionDto;
 import es.decroly.biblioteca.exceptions.BadRequestException;
 import es.decroly.biblioteca.exceptions.ConflictoException;
 import es.decroly.biblioteca.exceptions.NotFoundException;

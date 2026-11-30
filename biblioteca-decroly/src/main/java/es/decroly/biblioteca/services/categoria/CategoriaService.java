@@ -1,7 +1,7 @@
 package es.decroly.biblioteca.services.categoria;
 
 import es.decroly.biblioteca.domain.Categoria;
-import es.decroly.biblioteca.dto.CategoriaPeticionDto;
+import es.decroly.biblioteca.dto.Categoria.CategoriaPeticionDto;
 
 import java.util.List;
 
