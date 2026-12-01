@@ -2,7 +2,7 @@ package es.decroly.biblioteca.controllers;
 
 import es.decroly.biblioteca.domain.Categoria;
 import es.decroly.biblioteca.domain.Libro;
-import es.decroly.biblioteca.dto.Categoria.CategoriaPeticionDto;
+import es.decroly.biblioteca.dto.Categoria.CategoriaDto;
 import es.decroly.biblioteca.services.categoria.CategoriaService;
 import es.decroly.biblioteca.services.libro.LibroService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -112,7 +112,7 @@ public class CategoriaRestController {
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Categoria add(@Valid @RequestBody CategoriaPeticionDto dto) {
+    public Categoria add(@Valid @RequestBody CategoriaDto dto) {
         return categoriaService.crear(dto);
     }
 
@@ -134,7 +134,7 @@ public class CategoriaRestController {
     @ApiResponse(responseCode = "409", description = "Otra categoría ya tiene ese nombre",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PutMapping("/{id}")
-    public Categoria modProd(@Valid @PathVariable Long id, @Valid @RequestBody CategoriaPeticionDto dto) {
+    public Categoria modProd(@Valid @PathVariable Long id, @Valid @RequestBody CategoriaDto dto) {
         return categoriaService.modificar(id, dto);
     }
 

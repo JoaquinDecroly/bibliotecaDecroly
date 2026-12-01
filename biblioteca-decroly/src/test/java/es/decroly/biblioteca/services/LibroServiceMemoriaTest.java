@@ -1,10 +1,7 @@
 package es.decroly.biblioteca.services;
 
 import es.decroly.biblioteca.domain.Libro;
-import es.decroly.biblioteca.dto.Libro.LibroPeticionDto;
-import es.decroly.biblioteca.exceptions.BadRequestException;
-import es.decroly.biblioteca.exceptions.ConflictoException;
-import es.decroly.biblioteca.exceptions.NotFoundException;
+import es.decroly.biblioteca.dto.Libro.LibroDto;
 import es.decroly.biblioteca.services.categoria.CategoriaServiceMemoria;
 import es.decroly.biblioteca.services.libro.LibroServiceMemoria;
 import org.junit.jupiter.api.Test;
@@ -92,9 +89,9 @@ class LibroServiceMemoriaTest {
     @Test
     void crearRechazaCategoriaNulaOInexistente() {
         assertThrows(BadRequestException.class,
-                () -> servicio.crear(new LibroPeticionDto(ISBN_LIBRE, "Título", "Autor", 2020, 1, null)));
+                () -> servicio.crear(new LibroDto(ISBN_LIBRE, "Título", "Autor", 2020, 1, null)));
         assertThrows(BadRequestException.class,
-                () -> servicio.crear(new LibroPeticionDto(ISBN_LIBRE, "Título", "Autor", 2020, 1, 99L)));
+                () -> servicio.crear(new LibroDto(ISBN_LIBRE, "Título", "Autor", 2020, 1, 99L)));
     }
 
     @Test
@@ -180,7 +177,7 @@ class LibroServiceMemoriaTest {
         assertThrows(NotFoundException.class, () -> servicio.eliminar(99L));
     }
 
-    private LibroPeticionDto libroDto(String isbn, String titulo, String autor, Integer anio, int ejemplares) {
-        return new LibroPeticionDto(isbn, titulo, autor, anio, ejemplares, 1L);
+    private LibroDto libroDto(String isbn, String titulo, String autor, Integer anio, int ejemplares) {
+        return new LibroDto(isbn, titulo, autor, anio, ejemplares, 1L);
     }
 }

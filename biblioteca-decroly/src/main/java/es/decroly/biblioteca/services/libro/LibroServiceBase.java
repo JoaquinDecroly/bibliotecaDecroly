@@ -1,10 +1,7 @@
 package es.decroly.biblioteca.services.libro;
 
 import es.decroly.biblioteca.domain.Libro;
-import es.decroly.biblioteca.dto.Libro.LibroPeticionDto;
-import es.decroly.biblioteca.exceptions.BadRequestException;
-import es.decroly.biblioteca.exceptions.ConflictoException;
-import es.decroly.biblioteca.exceptions.NotFoundException;
+import es.decroly.biblioteca.dto.Libro.LibroDto;
 import es.decroly.biblioteca.services.categoria.CategoriaService;
 
 import java.util.ArrayList;
@@ -150,7 +147,7 @@ public class LibroServiceBase implements LibroService {
      */
     //-----METODO CREAR LIBRO-----
     @Override
-    public Libro crear(LibroPeticionDto libro) {
+    public Libro crear(LibroDto libro) {
         validar(libro);
         validarIsbnUnico(libro.getIsbn(), null);
         Long nId = secuencia.incrementAndGet();
@@ -174,7 +171,7 @@ public class LibroServiceBase implements LibroService {
      */
     //----METODO MODIFICAR LIBRO----
     @Override
-    public Libro modificar(Long id, LibroPeticionDto libro) {
+    public Libro modificar(Long id, LibroDto libro) {
         validar(libro);
         Libro libroMod = buscarPorId(id);
         validarIsbnUnico(libro.getIsbn(), id);
@@ -218,7 +215,7 @@ public class LibroServiceBase implements LibroService {
      * @throws BadRequestException si los datos son inválidos o la categoría no existe
      */
     //----AUXILIAR METODO VALIDACION----
-    private void validar(LibroPeticionDto dto) {
+    private void validar(LibroDto dto) {
         if (dto == null) {
             throw new BadRequestException("El libro es obligatorio");
         }

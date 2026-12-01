@@ -1,10 +1,7 @@
 package es.decroly.biblioteca.services;
 
 import es.decroly.biblioteca.domain.Categoria;
-import es.decroly.biblioteca.dto.Categoria.CategoriaPeticionDto;
-import es.decroly.biblioteca.exceptions.BadRequestException;
-import es.decroly.biblioteca.exceptions.ConflictoException;
-import es.decroly.biblioteca.exceptions.NotFoundException;
+import es.decroly.biblioteca.dto.Categoria.CategoriaDto;
 import es.decroly.biblioteca.services.categoria.CategoriaServiceMemoria;
 import org.junit.jupiter.api.Test;
 
@@ -135,7 +132,7 @@ class CategoriaServiceMemoriaTest {
         assertThrows(NotFoundException.class, () -> servicio.buscarPorId(creada.getId()));
     }
 
-    private CategoriaPeticionDto categoriaDto(String nombre, String descripcion) {
-        return new CategoriaPeticionDto(nombre, descripcion);
+    private CategoriaDto categoriaDto(String nombre, String descripcion) {
+        return new CategoriaDto(nombre, descripcion);
     }
 }

@@ -1,7 +1,8 @@
 package es.decroly.biblioteca.services.categoria;
 
 import es.decroly.biblioteca.domain.Categoria;
-import es.decroly.biblioteca.dto.Categoria.CategoriaPeticionDto;
+import es.decroly.biblioteca.dto.Categoria.CategoriaCrearDto;
+import es.decroly.biblioteca.dto.Categoria.CategoriaDto;
 
 import java.util.List;
 
@@ -42,7 +43,7 @@ public interface CategoriaService {
      * @return Categoría creada con su ID asignado
      * @throws BadRequestException si los datos son inválidos
      */
-    Categoria crear(CategoriaPeticionDto categoria);
+    Categoria crear(CategoriaCrearDto categoria);
 
     /**
      * Modifica una categoría existente.
@@ -53,7 +54,7 @@ public interface CategoriaService {
      * @throws NotFoundException si no existe la categoría
      * @throws BadRequestException si los datos son inválidos
      */
-    Categoria modificar(Long id, CategoriaPeticionDto categoria);
+    Categoria modificar(Long id, CategoriaCrearDto categoria);
 
     /**
      * Elimina una categoría del sistema.

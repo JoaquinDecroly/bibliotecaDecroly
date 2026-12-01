@@ -1,15 +1,6 @@
 package es.decroly.biblioteca.dto.Categoria;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import org.hibernate.validator.constraints.URL;
 
 /**
  * DTO (Data Transfer Object) para la creación y modificación de categorías.
@@ -21,7 +12,7 @@ import org.hibernate.validator.constraints.URL;
 //@NoArgsConstructor //CONSTRUCTOR SIN PARÁMETROS
 //@AllArgsConstructor//CONSTRUCTOR CON PARÁMETROS
 @Schema(description = "Datos para crear o modificar una categoría")
-public record CategoriaPeticionDto(
+public record CategoriaDto(
      Long id,
     /** Nombre de la categoría */
 //    @Schema(description = "Nombre de la categoría (obligatorio, máximo 50 caracteres, no se puede repetir)",

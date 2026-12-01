@@ -1,7 +1,8 @@
 package es.decroly.biblioteca.services.libro;
 
 import es.decroly.biblioteca.domain.Libro;
-import es.decroly.biblioteca.dto.Libro.LibroPeticionDto;
+import es.decroly.biblioteca.dto.Libro.LibroDto;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -59,7 +60,7 @@ public interface LibroService {
      * @throws BadRequestException si los datos son inválidos
      * @throws ConflictoException si ya existe un libro con ese ISBN
      */
-    Libro crear(LibroPeticionDto libro);
+    Libro crear(@Valid LibroDto libro);
 
     /**
      * Modifica un libro existente.
@@ -71,7 +72,7 @@ public interface LibroService {
      * @throws BadRequestException si los datos son inválidos
      * @throws ConflictoException si otro libro ya tiene ese ISBN
      */
-    Libro modificar(Long id, LibroPeticionDto libro);
+    Libro modificar(Long id, @Valid LibroDto libro);
 
     /**
      * Elimina un libro del sistema.

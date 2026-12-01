@@ -2,10 +2,7 @@ package es.decroly.biblioteca.services.categoria;
 
 import es.decroly.biblioteca.config.BibliotecaProperties;
 import es.decroly.biblioteca.domain.Categoria;
-import es.decroly.biblioteca.dto.Categoria.CategoriaPeticionDto;
-import es.decroly.biblioteca.exceptions.BadRequestException;
-import es.decroly.biblioteca.exceptions.ConflictoException;
-import es.decroly.biblioteca.exceptions.NotFoundException;
+import es.decroly.biblioteca.dto.Categoria.CategoriaDto;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -92,7 +89,7 @@ public class CategoriaServiceBase implements CategoriaService{
      */
     //-----METODO CREAR CATEGORIA-----
     @Override
-    public Categoria crear(CategoriaPeticionDto categoria) {
+    public Categoria crear(CategoriaDto categoria) {
         validar(categoria);
         boolean nombreExiste = categorias.stream()
                 .anyMatch(c -> c.getNombre().equalsIgnoreCase(categoria.getNombre()));
@@ -117,7 +114,7 @@ public class CategoriaServiceBase implements CategoriaService{
      */
     //----METODO MODIFICAR CATEGORIA----
     @Override
-    public Categoria modificar(Long id, CategoriaPeticionDto categoria) {
+    public Categoria modificar(Long id, CategoriaDto categoria) {
         validar(categoria);
         Categoria categoriaMod = buscarPorId(id);
         categoriaMod.setNombre(categoria.getNombre());
@@ -148,7 +145,7 @@ public class CategoriaServiceBase implements CategoriaService{
      */
     ////////////////////////////////////////////
     //----AUXILIAR METODO VALIDACION----
-    private void validar(CategoriaPeticionDto dto) {
+    private void validar(CategoriaDto dto) {
         if (dto == null) {
             throw new BadRequestException("La categoría es obligatoria");
         }

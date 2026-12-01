@@ -67,7 +67,7 @@ Cada carpeta tiene su propio `README.md` con el detalle de sus clases.
 | `OpenApiConfig` | Título, versión, descripción y contacto de la documentación Swagger |
 | `LibroRestController` / `CategoriaRestController` / `BibliotecaRestController` | Exponen los endpoints REST |
 | `Libro` / `Categoria` | Entidades del dominio |
-| `LibroPeticionDto` / `CategoriaPeticionDto` | Datos que llegan en el body al crear o modificar |
+| `LibroDto` / `CategoriaDto` | Datos que llegan en el body al crear o modificar |
 | `BibliotecaInfoDto` | Datos que devuelve `/api/biblioteca/info` |
 | `LibroService` / `CategoriaService` / `BibliotecaService` | Interfaces con los métodos del servicio |
 | `LibroServiceBase` / `CategoriaServiceBase` | Desarrollan los métodos y validan los datos |

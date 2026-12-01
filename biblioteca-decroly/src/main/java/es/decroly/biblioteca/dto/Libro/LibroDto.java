@@ -17,7 +17,7 @@ import lombok.Setter;
 @NoArgsConstructor //CONSTRUCTOR SIN PARÁMETROS
 @AllArgsConstructor//CONSTRUCTOR CON PARÁMETROS
 @Schema(description = "Datos para crear o modificar un libro")
-public class LibroPeticionDto {
+public class LibroDto {
     /** ISBN del libro */
     @Schema(description = "ISBN de 13 cifras, no se puede repetir", example = "9788491050292")
     private String isbn;

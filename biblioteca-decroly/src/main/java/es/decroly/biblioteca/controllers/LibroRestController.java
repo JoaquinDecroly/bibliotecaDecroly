@@ -1,7 +1,7 @@
 package es.decroly.biblioteca.controllers;
 
 import es.decroly.biblioteca.domain.Libro;
-import es.decroly.biblioteca.dto.Libro.LibroPeticionDto;
+import es.decroly.biblioteca.dto.Libro.LibroDto;
 import es.decroly.biblioteca.services.libro.LibroService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -111,7 +111,7 @@ public class LibroRestController {
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Libro add(@Valid @RequestBody LibroPeticionDto dto) {
+    public Libro add(@Valid @RequestBody LibroDto dto) {
         return libroService.crear(dto);
     }
 
@@ -133,7 +133,7 @@ public class LibroRestController {
     @ApiResponse(responseCode = "409", description = "Otro libro ya tiene ese ISBN",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PutMapping("/{id}")
-    public Libro modProd(@Valid @PathVariable Long id, @Valid @RequestBody LibroPeticionDto dto) {
+    public Libro modProd(@Valid @PathVariable Long id, @Valid @RequestBody LibroDto dto) {
         return libroService.modificar(id, dto);
     }
 
