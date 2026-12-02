@@ -3,13 +3,11 @@ package es.decroly.biblioteca.services.categoria;
 import es.decroly.biblioteca.domain.Categoria;
 import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.dto.Categoria.CategoriaCrearDto;
-import es.decroly.biblioteca.dto.Categoria.CategoriaDto;
 import es.decroly.biblioteca.exceptions.PeticionIncorrectaException;
 import es.decroly.biblioteca.exceptions.RecursoNoEncontradoException;
 import es.decroly.biblioteca.repositories.CategoriaRepository;
 import es.decroly.biblioteca.repositories.LibroRepository;
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -70,42 +68,63 @@ public class CategoriaServiceJpa implements CategoriaService{
         categoriaRepository.deleteById(id);
     }
 
-    @Override
     @Transactional
+    @Override
     public int trasladar(Long origen, Long destino){
         System.out.println("¿Transacción activa? "
                 + TransactionSynchronizationManager.isActualTransactionActive());
 
 
-        List<Categoria> dest = (List) categoriaRepository.findById(destino).orElse(null);
+        List<Libro> librosOrigin = libroRepository.findByCategoriaId2(origen);
 
-        if(dest.size() > 1){
-            System.out.println("¿Desea migrar de categoria todos los libros coincidentes? -> \n");
+        List<Libro> librosDestiny1 = libroRepository.findByCategoriaId2(destino);
 
-            System.out.println(categoriaRepository.findAll().stream()
-                    .filter(categoria -> categoria.getId() == dest.indexOf(dest.getFirst().getId())));
+        if(librosOrigin != null && librosDestiny1 != null){
+            if(librosOrigin.size() > 1){
+                System.out.println("¿Desea migrar de categoria origen (" + origen + ") a destino (" + destino + "), todos los libros coincidentes? -> \n");
 
-            Scanner sc = new Scanner(System.in);
+                System.out.println(categoriaRepository.findAll().stream()
+                        .filter(categoria -> categoria.getId() == librosOrigin.indexOf(libroRepository.findByCategoriaId1(categoria.getId()))));
 
-            System.out.println("S/N? ");
-            String response = sc.nextLine();
+                Scanner sc = new Scanner(System.in);
 
-            if(response.equalsIgnoreCase("S")){
-                List<Libro> libros = libroRepository.findByCategoriaId(origen);
+                System.out.println("S/N? ");
+                String response = sc.nextLine();
 
-                for(Libro l : libros){
-                    l.setCategoriaId(dest.stream());
+                if(response.equalsIgnoreCase("S")){
+                    List<Libro> librosDestiny2 = libroRepository.findByCategoriaId2(destino);
+
+                    for(Libro l : librosDestiny2){
+                        l.setCategoriaId(destino);
+                        libroRepository.save(l);
+                    }
+
+                }else{
+                    Libro l1 = libroRepository.findByCategoriaId1(destino);
+
+                    if(l1 != null){
+                        throw new PeticionIncorrectaException("No existe el libro con la categoria de origen: " + l1.getCategoriaId() + ", " + categoriaRepository.findById(origen).get().getNombre());
+
+                    }else{
+                        l1.setCategoriaId(destino);
+                        libroRepository.save(l1);
+                    }
                 }
-
-            }else{
-
-
             }
 
-        }
 
-        if(dest == null){
-            throw new PeticionIncorrectaException("No existe la categoria de destino: " + dest.getNombre());
+        }else {
+            if (librosOrigin == null) {
+                for (int i = 0; i < librosOrigin.size(); i++) {
+                    throw new PeticionIncorrectaException("No existe la categoria de origen, de id : " + libroRepository.findByCategoriaId1(origen).getCategoriaId() + ", " + categoriaRepository.findById(origen).get().getNombre());
+                }
+            }
+            if (librosDestiny1 == null) {
+                for (int i = 0; i < librosDestiny1.size(); i++) {
+                    throw new PeticionIncorrectaException("No existe la categoria de destino, de id : " + libroRepository.findByCategoriaId1(destino).getCategoriaId() + ", " + categoriaRepository.findById(destino).get().getNombre());
+                }
+            }
+
         }
 
         return 0;

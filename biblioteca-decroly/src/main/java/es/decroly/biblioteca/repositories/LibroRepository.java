@@ -6,5 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface LibroRepository extends JpaRepository<Libro, Long> {
-    List<Libro> findByCategoriaId(Long categoriaId);
+    Libro findByCategoriaId1(Long categoriaId);
+    List<Libro> findByCategoriaId2(Long categoriaId);
 }

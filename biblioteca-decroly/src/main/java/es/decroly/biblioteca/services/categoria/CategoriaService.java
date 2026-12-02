@@ -3,6 +3,7 @@ package es.decroly.biblioteca.services.categoria;
 import es.decroly.biblioteca.domain.Categoria;
 import es.decroly.biblioteca.dto.Categoria.CategoriaCrearDto;
 import es.decroly.biblioteca.dto.Categoria.CategoriaDto;
+import jakarta.transaction.Transactional;
 
 import java.util.List;
 
@@ -63,4 +64,7 @@ public interface CategoriaService {
      * @throws NotFoundException si no existe la categoría
      */
     void eliminar(Long id);
+
+    @Transactional
+    int trasladar(Long origen, Long destino);
 }
