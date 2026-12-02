@@ -1,5 +1,6 @@
 package es.decroly.biblioteca.dto.Peticiones;
 
+import es.decroly.biblioteca.anotations.FechaDevolucionPrevista;
 import es.decroly.biblioteca.domain.Libro;
 import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.*;
@@ -25,6 +26,7 @@ public record PeticionCrearDto(
 
         @NotNull
         @FutureOrPresent
+        @FechaDevolucionPrevista
         LocalDate fechaDevolucionPrevista,
 
         @Null

@@ -1,19 +1,21 @@
 package es.decroly.biblioteca.domain;
 
-import es.decroly.biblioteca.anotations.FechaDevolucionPrevista;
-import jakarta.persistence.Transient;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDate;
-
+@Getter //OBTENER DATOS
+@Setter //MODIFICAR DATOS
+@NoArgsConstructor //CONSTRUCTOR SIN PARÁMETROS
+@AllArgsConstructor//CONSTRUCTOR CON PARÁMETROS
 public class Peticion {
 
-    @Transient
-    @FechaDevolucionPrevista
-    public LocalDate getFechaDevolucionPrevista() {
-        if (fechaPrestamo == null || biblioteca == null) {
-            return null;
-        }
-
-        return fechaPrestamo.plusDays(biblioteca.getDiasPrestamo());
-    }
+    Long id;
+    Libro libro;
+    String nombreSocio;
+    LocalDate fechaPrestamo;
+    LocalDate fechaDevolucionPrevista;
+    LocalDate fechaDevolucion;
 }
