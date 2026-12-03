@@ -66,7 +66,7 @@ public class LibroServiceJpa implements LibroService {
 
         l.setDisponibles(
                 (int)(listarLibrosDisponibles().stream()
-                        .filter(libro1 -> libro1.getIsbn() == libro.getIsbn() && libro1.getAutor() == l.getAutor())
+                        .filter(libro1 -> libro1.getIsbn().equals(libro.isbn()) && libro1.getAutor().equals(l.getAutor()))
                         .count())
         );
 
@@ -76,8 +76,8 @@ public class LibroServiceJpa implements LibroService {
     @Override
     public Libro modificar(Long id, @Valid LibroDto libro) {
         Libro l = buscarPorId(id);
-        l.setTitulo(libro.getTitulo());
-        l.setAutor(libro.getAutor());
+        l.setTitulo(libro.titulo());
+        l.setAutor(libro.autor());
         return libroRepository.save(l);
     }
 

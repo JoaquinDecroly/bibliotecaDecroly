@@ -2,7 +2,6 @@ package es.decroly.biblioteca.services;
 
 import es.decroly.biblioteca.domain.Categoria;
 import es.decroly.biblioteca.dto.Categoria.CategoriaDto;
-import es.decroly.biblioteca.services.categoria.CategoriaServiceMemoria;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
