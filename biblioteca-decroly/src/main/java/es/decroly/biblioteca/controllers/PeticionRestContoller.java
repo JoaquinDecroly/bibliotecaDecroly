@@ -9,4 +9,5 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class PeticionRestContoller {
     //TODO: toda la lógica, mapeadores y anotaciones apropiadas, validando cada una
+
 }

@@ -2,14 +2,13 @@ package es.decroly.biblioteca.services.libro;
 
 import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.dto.Libro.LibroDto;
-import es.decroly.biblioteca.exceptions.PeticionIncorrectaException;
 import es.decroly.biblioteca.exceptions.RecursoNoEncontradoException;
 import es.decroly.biblioteca.repositories.LibroRepository;
-import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.List;
 
@@ -47,7 +46,7 @@ public class LibroServiceJpa implements LibroService {
     }
 
     @Override
-    public List<Libro> listarLibrosDeAutor(String autor) {
+    public Page<Libro> listarLibrosDeAutor(String autor, Pageable pageable) {
         return listarLibros().stream().filter(libro -> libro.getAutor().equalsIgnoreCase(autor)).toList();
     }
 

@@ -3,6 +3,8 @@ package es.decroly.biblioteca.services.libro;
 import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.dto.Libro.LibroDto;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -47,10 +49,18 @@ public interface LibroService {
      * Lista los libros escritos por un autor específico.
      * La búsqueda no distingue entre mayúsculas y minúsculas.
      *
-     * @param autor Nombre del autor
+     * @param autor    Nombre del autor
+     * @param pageable
      * @return Lista de libros del autor
      */
-    List<Libro> listarLibrosDeAutor(String autor);
+    Page<Libro> listarLibrosDeAutor(String autor, Pageable pageable);
+
+    Page<Libro> listarLibrosPorTexto(String texto, Pageable pageable);
+
+    Page<Libro> listarLibrosPorCategoriaId(Long categoriaId, Pageable pageable);
+
+
+    Page<Libro> listarTodos(Pageable pageable);
 
     /**
      * Crea un nuevo libro en el sistema.

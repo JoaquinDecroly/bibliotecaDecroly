@@ -2,6 +2,7 @@ package es.decroly.biblioteca.controllers;
 
 import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.dto.Libro.LibroDto;
+import es.decroly.biblioteca.repositories.LibroRepository;
 import es.decroly.biblioteca.services.libro.LibroService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -11,6 +12,10 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.*;
@@ -32,6 +37,8 @@ import java.util.List;
 public class LibroRestController {
     /** Servicio de libros para la lógica de negocio */
     private final LibroService libroService;
+    private final LibroRepository libroRepository;
+    private
 
     // ================== ENDPOINTS LIBROS ==================
     // Ruta base: /api/libros
@@ -69,13 +76,55 @@ public class LibroRestController {
      * @return Lista de libros
      */
     //----GET PARA OBTENER TODOS LOS LIBROS (O LOS DE UN AUTOR)-------
-    @Operation(summary = "Listar todos los libros", description = "Con ?autor= filtra por autor (contiene, sin distinguir mayúsculas)")
+//    @Operation(summary = "Listar todos los libros", description = "Con ?autor= filtra por autor (contiene, sin distinguir mayúsculas)")
+//    @ApiResponse(responseCode = "200", description = "Mostrando los libros de la colección")
+//    @GetMapping
+//    public Page<Libro> listarLibros(
+//            @Parameter(description = "Texto que debe contener el autor", example = "king")
+//            @Valid @RequestParam(required = false) String autor,
+//            @Valid @RequestParam(required = false) String texto,
+//            @Valid @RequestParam(required = false) Long categoriaId) {
+//        if (autor != null || !autor.isBlank()) {
+//            return (Page<Libro>) libroService.listarLibrosDeAutor(autor);
+//        }
+//        if (texto != null || !texto.isBlank()) {
+//            return (Page<Libro>) libroService.listarLibrosPorTexto(texto);
+//        }
+//
+//        if (categoriaId != (-1) || categoriaId.intValue() > 0) {
+//            return (Page<Libro>) libroService.listarLibrosPorCategoriaId(categoriaId);
+//        }
+//
+//        return Page.empty();
+//    }
+    @Operation(summary = "Listar todos los libros",
+            description = "Con ?autor= filtra por autor (contiene, sin distinguir mayúsculas)")
     @ApiResponse(responseCode = "200", description = "Mostrando los libros de la colección")
     @GetMapping
-    public List<Libro> listarLibros(
+    public Page<Libro> listarLibros(
             @Parameter(description = "Texto que debe contener el autor", example = "king")
-            @Valid @RequestParam(required = false) String autor) {
-        return libroService.listarLibrosDeAutor(autor);
+            @RequestParam(required = false) String autor,
+            @RequestParam(required = false) String texto,
+            @RequestParam(required = false) Long categoriaId,
+            @PageableDefault(size = 10) Pageable pageable) {
+
+        // Filtro por autor
+        if (autor != null && !autor.isBlank()) {
+            return libroService.listarLibrosDeAutor(autor, pageable);
+        }
+
+        // Filtro por texto
+        if (texto != null && !texto.isBlank()) {
+            return libroService.listarLibrosPorTexto(texto, pageable);
+        }
+
+        // Filtro por categoría
+        if (categoriaId != null && categoriaId > 0) {
+            return libroService.listarLibrosPorCategoriaId(categoriaId, pageable);
+        }
+
+        // Sin filtros: listar todos
+        return libroService.listarTodos(pageable);
     }
 
     /**
