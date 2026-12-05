@@ -51,6 +51,21 @@ public class LibroServiceJpa implements LibroService {
     }
 
     @Override
+    public Page<Libro> listarLibrosPorTexto(String texto, Pageable pageable) {
+        return null;
+    }
+
+    @Override
+    public Page<Libro> listarLibrosPorCategoriaId(Long categoriaId, Pageable pageable) {
+        return null;
+    }
+
+    @Override
+    public Page<Libro> listarTodos(Pageable pageable) {
+        return null;
+    }
+
+    @Override
     public Libro crear(@Valid LibroDto libro) {
         Libro l = new Libro();
         l.setTitulo(libro.getTitulo());
