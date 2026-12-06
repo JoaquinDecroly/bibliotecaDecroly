@@ -24,6 +24,7 @@ public record LibroCrearDto(
         @NotBlank
         @Pattern(regexp = "^[\\p{L}\\p{M}][\\p{L}\\p{M} '-]*$",
                 message = "El nombre del autor solo puede contener letras, espacios, apóstrofes y guiones")
+        @Size(max = 50)
         String autor,
 
         @Min(value = 1000, message = "El año debe ser como mínimo 1000")

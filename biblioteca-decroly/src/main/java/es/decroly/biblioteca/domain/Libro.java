@@ -1,6 +1,8 @@
+
 package es.decroly.biblioteca.domain;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -8,60 +10,80 @@ import lombok.Setter;
 
 /**
  * Clase que representa un libro en el sistema de biblioteca.
- * Contiene información sobre el libro como ISBN, título, autor, año de publicación,
- * número de ejemplares totales y disponibles, y la categoría a la que pertenece.
+ * Contiene información sobre el libro y su categoría.
  */
-//-----ANOTACIONES LOMBOK----
-@Getter //OBTENER DATOS
-@Setter //MODIFICAR DATOS
-@NoArgsConstructor //CONSTRUCTOR SIN PARÁMETROS
-@AllArgsConstructor//CONSTRUCTOR CON PARÁMETROS
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = "libros")
 @Schema(description = "Libro de la biblioteca")
 public class Libro {
+
     /** Identificador único del libro */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Schema(description = "Identificador del libro", example = "41")
     private Long id;
-    /** ISBN (International Standard Book Number) del libro */
+
+    /** ISBN del libro */
+    @Column(nullable = false, unique = true, length = 13)
     @Schema(description = "ISBN de 13 cifras", example = "9788491050292")
     private String isbn;
+
     /** Título del libro */
-    @Schema(description = "Título del libro", example = "Don Quijote de la Mancha")
+    @Column(nullable = false)
+    @Schema(description = "Título del libro",
+            example = "Don Quijote de la Mancha")
     private String titulo;
+
     /** Autor del libro */
-    @Schema(description = "Autor del libro", example = "Miguel de Cervantes")
+    @Column(nullable = false)
+    @Schema(description = "Autor del libro",
+            example = "Miguel de Cervantes")
     private String autor;
+
     /** Año de publicación del libro */
+    @Column(name = "anio_publicacion")
     @Schema(description = "Año de publicación", example = "1605")
     private Integer anioPublicacion;
-    /** Número total de ejemplares del libro */
+
+    /** Número total de ejemplares */
+    @Column(nullable = false)
     @Schema(description = "Número total de ejemplares", example = "2")
     private int ejemplares;
-    /** Número de ejemplares disponibles para préstamo */
+
+    /** Número de ejemplares disponibles */
+    @Column(nullable = false)
     @Schema(description = "Ejemplares disponibles para préstamo", example = "2")
     private int disponibles;
-    /** Identificador de la categoría a la que pertenece el libro */
-    @Schema(description = "Id de la categoría a la que pertenece", example = "16")
-    private Long categoriaId;
+
+    /** Categoría a la que pertenece el libro */
+    @ManyToOne
+    @JoinColumn(name = "categoria_id", nullable = false)
+    private Categoria categoria;
 
     /**
      * Constructor que crea un libro con ID y categoría especificados.
-     * Inicializa ejemplares y disponibles a 1 (se usa para los libros de prueba).
      *
      * @param nuevoId Identificador del libro
      * @param isbn ISBN del libro
      * @param titulo Título del libro
      * @param autor Autor del libro
      * @param anioPublicacion Año de publicación
-     * @param categoriaId Identificador de la categoría
+     * @param categoria Categoría del libro
      */
-    public Libro(Long nuevoId, String isbn, String titulo, String autor, Integer anioPublicacion, Long categoriaId) {
+    public Libro(Long nuevoId, String isbn, String titulo,
+                 String autor, Integer anioPublicacion,
+                 Categoria categoria) {
         this.id = nuevoId;
-        this.titulo = titulo;
         this.isbn = isbn;
+        this.titulo = titulo;
         this.autor = autor;
         this.anioPublicacion = anioPublicacion;
         this.ejemplares = 1;
         this.disponibles = 1;
-        this.categoriaId = categoriaId;
+        this.categoria = categoria;
     }
 }

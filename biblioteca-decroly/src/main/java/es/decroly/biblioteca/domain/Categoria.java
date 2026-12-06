@@ -1,6 +1,8 @@
+
 package es.decroly.biblioteca.domain;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,21 +12,30 @@ import lombok.Setter;
  * Clase que representa una categoría de libros en el sistema de biblioteca.
  * Las categorías permiten clasificar y organizar los libros por temas o géneros.
  */
-//-----ANOTACIONES LOMBOK----
-@Getter //OBTENER DATOS
-@Setter //MODIFICAR DATOS
-@NoArgsConstructor //CONSTRUCTOR SIN PARÁMETROS
-@AllArgsConstructor//CONSTRUCTOR CON PARÁMETROS
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = "categorias")
 @Schema(description = "Categoría de libros")
 public class Categoria {
+
     /** Identificador único de la categoría */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Schema(description = "Identificador de la categoría", example = "16")
     private Long id;
+
     /** Nombre de la categoría */
+    @Column(nullable = false, length = 50)
     @Schema(description = "Nombre de la categoría", example = "Literatura clásica")
     private String nombre;
+
     /** Descripción detallada de la categoría */
-    @Schema(description = "Descripción de la categoría", example = "Categoría de libros de literatura clásica")
+    @Column(length = 255)
+    @Schema(description = "Descripción de la categoría",
+            example = "Categoría de libros de literatura clásica")
     private String descripcion;
 
     /**

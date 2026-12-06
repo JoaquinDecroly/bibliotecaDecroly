@@ -75,7 +75,7 @@ public class PeticionRestContoller {
     @ApiResponse(responseCode = "200", description = "Colección de préstamos vencidos")
     @GetMapping("/vencidos")
     public List<Peticion> listarVencidos() {
-        return peticionService.listarVencidos();
+        return peticionService.listarVencidos(LocalDate);
     }
 
 
@@ -124,8 +124,8 @@ public class PeticionRestContoller {
             content = @Content(mediaType = "application/problem+json",
                     schema = @Schema(implementation = ProblemDetail.class)))
     @PutMapping("/{id}/devolucion")
-    public Peticion devolver(@PathVariable Long id) {
-        return null;
+    public void devolver(@PathVariable Long id) {
+        peticionService.devolver(id);
     }
 
 }

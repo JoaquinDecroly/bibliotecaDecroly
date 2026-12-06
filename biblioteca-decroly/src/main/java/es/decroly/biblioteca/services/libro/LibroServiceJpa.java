@@ -1,6 +1,7 @@
 package es.decroly.biblioteca.services.libro;
 
 import es.decroly.biblioteca.domain.Libro;
+import es.decroly.biblioteca.domain.Peticion;
 import es.decroly.biblioteca.dto.Libro.LibroDto;
 import es.decroly.biblioteca.exceptions.RecursoNoEncontradoException;
 import es.decroly.biblioteca.repositories.LibroRepository;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -41,13 +43,13 @@ public class LibroServiceJpa implements LibroService {
     }
 
     @Override
-    public List<Libro> obtenerLibrosDeCategoria(Long id) {
-        return listarLibros().stream().filter(l -> l.getCategoriaId() == id).toList();
+    public Page<Libro> obtenerLibrosDeCategoria(Long id, Pageable pageable) {
+        return libroRepository.findAllByCategoriaId(id, pageable);
     }
 
     @Override
     public Page<Libro> listarLibrosDeAutor(String autor, Pageable pageable) {
-        return listarLibros().stream().filter(libro -> libro.getAutor().equalsIgnoreCase(autor)).toList();
+        return libroRepository.findByAutorContainingIgnoreCase(autor, pageable);
     }
 
     @Override
@@ -57,30 +59,30 @@ public class LibroServiceJpa implements LibroService {
 
     @Override
     public Page<Libro> listarLibrosPorCategoriaId(Long categoriaId, Pageable pageable) {
-        return null;
+        return libroRepository.l;
     }
 
     @Override
     public Page<Libro> listarTodos(Pageable pageable) {
-        return null;
+        return libroRepository.findAll(pageable);
     }
 
     @Override
     public Libro crear(@Valid LibroDto libro) {
         Libro l = new Libro();
-        l.setTitulo(libro.getTitulo());
-        l.setAutor(libro.getAutor());
-        l.setAnioPublicacion(libro.getAnioPublicacion());
-        l.setCategoriaId(libro.getCategoriaId());
+        l.setTitulo(libro.titulo());
+        l.setAutor(libro.autor());
+        l.setAnioPublicacion(libro.anioPublicacion());
+        l.setCategoriaId(libro.categoriaId());
         l.setEjemplares(
                 (int)(listarLibros().stream()
-                        .filter(libro1 -> libro1.getAutor() == l.getAutor() && libro1.getIsbn() == libro.getIsbn())
+                        .filter(libro1 -> libro1.getAutor().equalsIgnoreCase(libro.autor()) && libro1.getIsbn().equals(libro.isbn()))
                         .count())
         );
 
         l.setDisponibles(
                 (int)(listarLibrosDisponibles().stream()
-                        .filter(libro1 -> libro1.getIsbn().equals(libro.isbn()) && libro1.getAutor().equals(l.getAutor()))
+                        .filter(libro1 -> libro1.getIsbn().equals(libro.isbn()) && libro1.getAutor().equalsIgnoreCase(l.getAutor()))
                         .count())
         );
 
@@ -99,6 +101,25 @@ public class LibroServiceJpa implements LibroService {
     public void eliminar(Long id) {
         if(!libroRepository.existsById(id)){
             throw new RecursoNoEncontradoException("No existe el libro");
+        }
+
+        int l = (-1);
+        Libro l1 = null;
+
+        for(Libro lE : libroRepository.findAll()){
+            if(lE != null){
+                l = lE.getEjemplares();
+                l1 = lE;
+            }
+        }
+
+        if(l != (-1)){
+            Libro finalL = l1;
+            Optional<Libro> lEx = libroRepository.findAll().stream().filter((libro -> libro.getId() == finalL.getId())).findFirst();
+            
+            if(lEx.isPresent()){
+                l1.setEjemplares(lEx.get().getEjemplares() - 1);
+            }
         }
 
         libroRepository.deleteById(id);

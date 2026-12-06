@@ -1,11 +1,11 @@
 package es.decroly.biblioteca.repositories;
 
 import es.decroly.biblioteca.domain.Libro;
-import es.decroly.biblioteca.dto.Categoria.CategoriaDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -16,13 +16,19 @@ public interface LibroRepository extends JpaRepository<Libro, Long> {
 
     Page<Libro> findByAutorContainingIgnoreCase(String autor, Pageable pageable);
 
-    Page<Libro> findDisponibles(String texto, Pageable pageable);
+    Page<Libro> findLibrosByDisponibles(String texto, Pageable pageable);
 
-    Page<Libro> findByCategoriaContaining(CategoriaDto categoriaId, Pageable pageable);
+    Page<Libro> findAllByCategoriaId(Long categoriaId, Pageable pageable);
 
-    @Query("SELECT L.TITULO, L.AUTOR FROM LIBROS L LIKE %TEXTO%")
-    Libro findByTextoContainingIgnoreCase(String texto);
+    @Query("SELECT l FROM LIBROS l WHERE " +
+            "LOWER(l.titulo) LIKE LOWER(CONCAT('%', :texto, '%')) OR " +
+            "LOWER(l.autor) LIKE LOWER(CONCAT('%', :texto, '%'))")
+    List<Libro> findByTextoContainingIgnoreCase(@Param("texto") String texto);
 
-    @Query("SELECT L.id, L.titulo, L.autor, DATEDIFF(CURDATE(), L.fechaDevolucionPrevista) FROM LIBROS L WHERE L.fechaDevolucion IS NULL AND L.fechaDevolucionPrevista < CURDATE()")
-    Page<Object[]> findLibrosVencidosConDias(Pageable pageable);
+    @Query("SELECT p.id, p.libro.id, p.libro.titulo, " +
+            "FUNCTION('DATEDIFF', CURRENT_DATE, p.fechaDevolucionPrevista) " +
+            "FROM Peticion p " +
+            "WHERE p.fechaDevolucion IS NULL " +
+            "AND p.fechaDevolucionPrevista < CURRENT_DATE")
+    Page<Object[]> findPeticionesVencidasConDias(Pageable pageable);
 }

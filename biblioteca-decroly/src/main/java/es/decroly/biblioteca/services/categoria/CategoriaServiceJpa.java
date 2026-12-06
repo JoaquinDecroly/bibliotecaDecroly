@@ -94,19 +94,29 @@ public class CategoriaServiceJpa implements CategoriaService{
                 if(response.equalsIgnoreCase("S")){
                     List<Libro> librosDestiny2 = libroRepository.findByCategoriaId2(destino);
 
+                    Categoria catDestino = categoriaRepository.findById(destino)
+                            .orElseThrow(() -> new RecursoNoEncontradoException("Categoría no encontrada"));
+
                     for(Libro l : librosDestiny2){
-                        l.setCategoriaId(destino);
+                        l.setCategoria(catDestino);
                         libroRepository.save(l);
                     }
 
                 }else{
                     Libro l1 = libroRepository.findByCategoriaId1(destino);
 
-                    if(l1 != null){
-                        throw new PeticionIncorrectaException("No existe el libro con la categoria de origen: " + l1.getCategoriaId() + ", " + categoriaRepository.findById(origen).get().getNombre());
+                    if(l1 == null){
+                        throw new PeticionIncorrectaException("No existe el libro con la categoria de origen: " + categoriaRepository.findById(origen).get().getId() + ", " + categoriaRepository.findById(origen).get().getNombre());
 
                     }else{
-                        l1.setCategoriaId(destino);
+
+                        Categoria catDestino = categoriaRepository.findById(destino)
+                                .orElseThrow(() -> new RecursoNoEncontradoException("Categoría no encontrada"));
+                        
+                        if(l1.getCategoria() != null){
+                            l1.setCategoria(catDestino);
+                        }
+
                         libroRepository.save(l1);
                     }
                 }
@@ -116,12 +126,12 @@ public class CategoriaServiceJpa implements CategoriaService{
         }else {
             if (librosOrigin == null) {
                 for (int i = 0; i < librosOrigin.size(); i++) {
-                    throw new PeticionIncorrectaException("No existe la categoria de origen, de id : " + libroRepository.findByCategoriaId1(origen).getCategoriaId() + ", " + categoriaRepository.findById(origen).get().getNombre());
+                    throw new PeticionIncorrectaException("No existe la categoria de origen, de id : " + libroRepository.findByCategoriaId1(origen).getCategoria().getId() + ", " + categoriaRepository.findById(origen).get().getNombre());
                 }
             }
             if (librosDestiny1 == null) {
                 for (int i = 0; i < librosDestiny1.size(); i++) {
-                    throw new PeticionIncorrectaException("No existe la categoria de destino, de id : " + libroRepository.findByCategoriaId1(destino).getCategoriaId() + ", " + categoriaRepository.findById(destino).get().getNombre());
+                    throw new PeticionIncorrectaException("No existe la categoria de destino, de id : " + libroRepository.findByCategoriaId1(destino).getCategoria().getId() + ", " + categoriaRepository.findById(destino).get().getNombre());
                 }
             }
 

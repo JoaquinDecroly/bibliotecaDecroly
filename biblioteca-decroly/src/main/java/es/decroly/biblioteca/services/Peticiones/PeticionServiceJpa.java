@@ -1,6 +1,7 @@
 package es.decroly.biblioteca.services.Peticiones;
 
 import es.decroly.biblioteca.config.BibliotecaProperties;
+import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.domain.Peticion;
 import es.decroly.biblioteca.dto.Peticiones.PeticionCrearDto;
 import es.decroly.biblioteca.exceptions.ConflictoException;
@@ -33,8 +34,8 @@ public class PeticionServiceJpa implements PeticionService {
     }
 
     @Override
-    public List<Peticion> listarVencidos() {
-        return peticionRepository.findPeticionsByFechaDevolucionPrevistaIsGreaterThanAndFechaDevolucion();
+    public List<Peticion> listarVencidos(LocalDate now) {
+        return peticionRepository.findByFechaDevolucionPrevistaBeforeAndFechaDevolucionIsNull(now);
     }
 
 
@@ -55,22 +56,44 @@ public class PeticionServiceJpa implements PeticionService {
             peticion.setFechaDevolucionPrevista(datos.fechaPrestamo().plusDays(bibliotecaProperties.diasPrestamo()));
         }
 
+        Libro l = null;
+
+        for(Peticion pL : peticionRepository.findAll()){
+            if(pL.getLibro() != null){
+                l = pL.getLibro();
+            }
+        }
+
+        if(l != null){
+            l.setEjemplares(l.getEjemplares() + 1);
+        }
+
         return peticionRepository.save(peticion);
     }
 
     @Override
     public Peticion modificar(Long id, @Valid PeticionCrearDto datos) {
         Optional<Peticion> peticion = buscarPorId(id);
-        peticion.get().setLibro(datos.libro());
-        peticion.get().setNombreSocio(datos.nombreSocio());
-        peticion.get().setFechaPrestamo(datos.fechaPrestamo());
-
-        // Calcular fechaDevolucionPrevista usando diasPrestamo de application.properties
-        if (datos.fechaPrestamo() != null) {
-            peticion.get().setFechaDevolucionPrevista(datos.fechaPrestamo().plusDays(bibliotecaProperties.diasPrestamo()));
-        }
         
-        return peticionRepository.save(peticion.get());
+        if(peticion.isPresent()) {
+            peticion.get().setLibro(datos.libro());
+            peticion.get().setNombreSocio(datos.nombreSocio());
+            peticion.get().setFechaPrestamo(datos.fechaPrestamo());
+
+            // Calcular fechaDevolucionPrevista usando diasPrestamo de application.properties
+            if (datos.fechaPrestamo() != null) {
+                peticion.get().setFechaDevolucionPrevista(datos.fechaPrestamo().plusDays(bibliotecaProperties.diasPrestamo()));
+            }else{
+                throw new ConflictoException("No existe tal petición");
+            }
+
+            Peticion p = peticion.get();
+
+            return peticionRepository.save(p);
+
+        }else{
+            throw new RecursoNoEncontradoException("No se pudo encontrar la petición definida");
+        }
 
     }
 
@@ -88,6 +111,18 @@ public class PeticionServiceJpa implements PeticionService {
 
                 peticionRepository.save(p);
                 
+                Libro l = null;
+                
+                for(Peticion pL : peticionRepository.findAll()){
+                    if(pL.getLibro() != null){
+                        l = pL.getLibro();
+                    }
+                }
+                
+                if(l != null){
+                    l.setEjemplares(l.getEjemplares() - 1);
+                }
+
             }else{
                 throw new ConflictoException("Existe un conflicto, esta petición ya finalizó el día " + p.getFechaDevolucion().getDayOfWeek() + ", de " + p.getFechaDevolucion().getMonth());
             }
