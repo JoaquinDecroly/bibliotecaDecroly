@@ -1,9 +1,12 @@
 
 package es.decroly.biblioteca.controllers;
 
+import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.domain.Peticion;
 import es.decroly.biblioteca.dto.Peticiones.PeticionCrearDto;
+import es.decroly.biblioteca.exceptions.ConflictoException;
 import es.decroly.biblioteca.services.Peticiones.PeticionService;
+import es.decroly.biblioteca.services.libro.LibroService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -15,7 +18,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 // ================== AUXILIARES ==================
 // @RestController -> Clase que devuelve JSON
@@ -33,6 +38,7 @@ public class PeticionRestContoller {
 
     /** Servicio de peticiones para la lógica de negocio */
     private final PeticionService peticionService;
+    private final LibroService libroService;
 
 
     // ================== ENDPOINTS PETICIONES ==================
@@ -75,7 +81,7 @@ public class PeticionRestContoller {
     @ApiResponse(responseCode = "200", description = "Colección de préstamos vencidos")
     @GetMapping("/vencidos")
     public List<Peticion> listarVencidos() {
-        return peticionService.listarVencidos(LocalDate);
+        return peticionService.listarVencidos(LocalDate.now());
     }
 
 
@@ -102,7 +108,18 @@ public class PeticionRestContoller {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Peticion add(@Valid @RequestBody PeticionCrearDto dto) {
-        return peticionService.crear(dto);
+        Libro l = libroService.buscarPorId(dto.libro().getId());
+        Optional<Peticion> p = peticionService.buscarPorId(dto.libro().getId());
+
+        if(l != null) {
+            if(p.isEmpty()){
+                return peticionService.crear(dto);
+            }else{
+                throw new ConflictoException("Dicha petición ya existe");
+            }
+        }else{
+            throw new ConflictoException("El libro que quiere o no existe, o no se encontró");
+        }
     }
 
 
@@ -125,7 +142,18 @@ public class PeticionRestContoller {
                     schema = @Schema(implementation = ProblemDetail.class)))
     @PutMapping("/{id}/devolucion")
     public void devolver(@PathVariable Long id) {
-        peticionService.devolver(id);
+        Libro l = libroService.buscarPorId(id);
+        Optional<Peticion> p = peticionService.buscarPorId(id);
+
+        if(l != null) {
+            if(p.isPresent()){
+                peticionService.devolver(id);
+            }else{
+                throw new ConflictoException("Dicha petición no existe");
+            }
+        }else{
+            throw new ConflictoException("El libro que quiere o no existe, o no se encontró");
+        }
     }
 
 }

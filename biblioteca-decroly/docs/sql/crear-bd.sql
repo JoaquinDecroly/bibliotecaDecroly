@@ -1,0 +1,9 @@
+CREATE DATABASE IF NOT EXISTS biblioteca;
+
+CREATE USER IF NOT EXISTS 'dev'@'localhost'
+IDENTIFIED BY 'daw12';
+
+GRANT ALL PRIVILEGES ON biblioteca.*
+TO 'dev'@'localhost';
+
+FLUSH PRIVILEGES;

@@ -59,7 +59,7 @@ public class LibroServiceJpa implements LibroService {
 
     @Override
     public Page<Libro> listarLibrosPorCategoriaId(Long categoriaId, Pageable pageable) {
-        return libroRepository.l;
+        return libroRepository.findAllByCategoriaId(categoriaId, pageable);
     }
 
     @Override
@@ -73,7 +73,7 @@ public class LibroServiceJpa implements LibroService {
         l.setTitulo(libro.titulo());
         l.setAutor(libro.autor());
         l.setAnioPublicacion(libro.anioPublicacion());
-        l.setCategoriaId(libro.categoriaId());
+        l.getCategoria().setId(libro.categoriaId());
         l.setEjemplares(
                 (int)(listarLibros().stream()
                         .filter(libro1 -> libro1.getAutor().equalsIgnoreCase(libro.autor()) && libro1.getIsbn().equals(libro.isbn()))

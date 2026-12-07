@@ -46,6 +46,8 @@ public interface CategoriaService {
      */
     Categoria crear(CategoriaCrearDto categoria);
 
+    List<Categoria> buscarNombreODescripcion(String texto);
+
     /**
      * Modifica una categoría existente.
      *
@@ -66,5 +68,5 @@ public interface CategoriaService {
     void eliminar(Long id);
 
     @Transactional
-    int trasladar(Long origen, Long destino);
+    int trasladar(Long origen, Long destino, boolean todos, Long idLibro);
 }

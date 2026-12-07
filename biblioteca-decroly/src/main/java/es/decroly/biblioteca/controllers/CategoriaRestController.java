@@ -13,6 +13,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.*;
@@ -93,8 +95,8 @@ public class CategoriaRestController {
     @ApiResponse(responseCode = "404", description = "Categoría no encontrada",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @GetMapping("/{id}/libros")
-    public List<Libro> listarLibrosCategoria(@Valid @PathVariable Long id){
-        return libroService.obtenerLibrosDeCategoria(id);
+    public Page<Libro> listarLibrosCategoria(@PathVariable Long id, Pageable pageable){
+        return libroService.obtenerLibrosDeCategoria(id, pageable);
     }
 
     /**
@@ -154,5 +156,36 @@ public class CategoriaRestController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remove(@Valid  @PathVariable Long id) {
         categoriaService.eliminar(id);
+    }
+
+
+    
+    //--------------------EXTRA----------------------------
+        //-------TRASLADO DE CATEGORIAS-------
+    @Operation(summary = "Trasladar uno o todos los libros de una categoría a otra")
+    @ApiResponse(responseCode = "200", description = "Libros trasladados correctamente")
+    @ApiResponse(responseCode = "400", description = "Petición incorrecta",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "Categoría o libro no encontrado",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ProblemDetail.class)))
+    @PutMapping("/trasladar")
+    public int trasladar(
+            @RequestParam Long origen,
+            @RequestParam Long destino,
+            @RequestParam(defaultValue = "false") boolean todos,
+            @RequestParam(required = false) Long idLibro) {
+
+        return categoriaService.trasladar(origen, destino, todos, idLibro);
+    }
+
+    //--------BUSCAR CATEGORIA POR NOMBRE O DESCRIPCIÓN-------
+    @Operation(summary = "Buscar categorías por nombre o descripción")
+    @ApiResponse(responseCode = "200", description = "Categorías encontradas")
+    @GetMapping("/buscar")
+    public List<Categoria> buscarNombreODescripcion(
+            @RequestParam String texto) {
+        return categoriaService.buscarNombreODescripcion(texto);
     }
 }

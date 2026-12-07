@@ -82,7 +82,7 @@ public class LibroRestController {
             @RequestParam(required = false) String autor,
             @RequestParam(required = false) String texto,
             @RequestParam(required = false) Long categoriaId,
-            @PageableDefault(size = 10) Pageable pageable) {
+            @PageableDefault(size = 10, sort = "titulo" ) Pageable pageable) {
 
         // Filtro por autor
         if (autor != null && !autor.isBlank()) {

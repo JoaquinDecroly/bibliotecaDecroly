@@ -7,6 +7,7 @@ import es.decroly.biblioteca.dto.Peticiones.PeticionCrearDto;
 import es.decroly.biblioteca.exceptions.ConflictoException;
 import es.decroly.biblioteca.exceptions.RecursoNoEncontradoException;
 import es.decroly.biblioteca.repositories.PeticionRepository;
+import es.decroly.biblioteca.services.libro.LibroService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ public class PeticionServiceJpa implements PeticionService {
     
     private final BibliotecaProperties bibliotecaProperties;
     private final PeticionRepository peticionRepository;
+    private final LibroService libroService;
 
     @Override
     public List<Peticion> listar() {
@@ -46,29 +48,29 @@ public class PeticionServiceJpa implements PeticionService {
 
     @Override
     public Peticion crear(@Valid PeticionCrearDto datos) {
-        Peticion peticion = new Peticion();
-        peticion.setLibro(datos.libro());
-        peticion.setNombreSocio(datos.nombreSocio());
-        peticion.setFechaPrestamo(datos.fechaPrestamo());
-
-        // Calcular fechaDevolucionPrevista usando diasPrestamo de application.properties
-        if (datos.fechaPrestamo() != null) {
-            peticion.setFechaDevolucionPrevista(datos.fechaPrestamo().plusDays(bibliotecaProperties.diasPrestamo()));
-        }
-
-        Libro l = null;
-
-        for(Peticion pL : peticionRepository.findAll()){
-            if(pL.getLibro() != null){
-                l = pL.getLibro();
-            }
-        }
-
+        Libro l = libroService.buscarPorId(datos.libro().getId());
         if(l != null){
+            Peticion peticion = new Peticion();
+            peticion.setLibro(datos.libro());
+            peticion.setNombreSocio(datos.nombreSocio());
+            peticion.setFechaPrestamo(datos.fechaPrestamo());
+
+            // Calcular fechaDevolucionPrevista usando diasPrestamo de application.properties
+            if (datos.fechaPrestamo() != null) {
+                peticion.setFechaDevolucionPrevista(datos.fechaPrestamo().plusDays(bibliotecaProperties.diasPrestamo()));
+            }
+
+            for(Peticion pL : peticionRepository.findAll()){
+                if(pL.getLibro() != null){
+                    l = pL.getLibro();
+                }
+            }
             l.setEjemplares(l.getEjemplares() + 1);
+            
+            return peticionRepository.save(peticion);
         }
 
-        return peticionRepository.save(peticion);
+        return null;
     }
 
     @Override

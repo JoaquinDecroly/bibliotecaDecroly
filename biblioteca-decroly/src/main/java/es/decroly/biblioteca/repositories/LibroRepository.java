@@ -10,9 +10,9 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface LibroRepository extends JpaRepository<Libro, Long> {
-    Libro findByCategoriaId1(Long categoriaId);
+    Libro findByCategoriaId(Long categoriaId);
 
-    List<Libro> findByCategoriaId2(Long categoriaId);
+    List<Libro> findByCategoria_Id(Long categoriaId);
 
     Page<Libro> findByAutorContainingIgnoreCase(String autor, Pageable pageable);
 
@@ -20,15 +20,15 @@ public interface LibroRepository extends JpaRepository<Libro, Long> {
 
     Page<Libro> findAllByCategoriaId(Long categoriaId, Pageable pageable);
 
-    @Query("SELECT l FROM LIBROS l WHERE " +
+    @Query("SELECT l FROM Libro l WHERE " +
             "LOWER(l.titulo) LIKE LOWER(CONCAT('%', :texto, '%')) OR " +
             "LOWER(l.autor) LIKE LOWER(CONCAT('%', :texto, '%'))")
     List<Libro> findByTextoContainingIgnoreCase(@Param("texto") String texto);
 
-    @Query("SELECT p.id, p.libro.id, p.libro.titulo, " +
-            "FUNCTION('DATEDIFF', CURRENT_DATE, p.fechaDevolucionPrevista) " +
-            "FROM Peticion p " +
-            "WHERE p.fechaDevolucion IS NULL " +
-            "AND p.fechaDevolucionPrevista < CURRENT_DATE")
-    Page<Object[]> findPeticionesVencidasConDias(Pageable pageable);
+//    @Query("SELECT p.id, p.libro.id, p.libro.titulo, " +
+//            "FUNCTION('DATEDIFF', CURRENT_DATE, p.fechaDevolucionPrevista) " +
+//            "FROM Peticion p " +
+//            "WHERE p.fechaDevolucion IS NULL " +
+//            "AND p.fechaDevolucionPrevista < CURRENT_DATE")
+//    Page<Object[]> findPeticionesVencidasConDias(Pageable pageable);
 }
