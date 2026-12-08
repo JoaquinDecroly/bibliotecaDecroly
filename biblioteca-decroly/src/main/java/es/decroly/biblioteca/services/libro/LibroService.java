@@ -5,6 +5,7 @@ import es.decroly.biblioteca.dto.Libro.LibroDto;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -30,12 +31,15 @@ public interface LibroService {
      */
     Libro buscarPorId(Long id);
 
+    boolean existeISBN(String isbn);
+
     /**
      * Lista los libros que tienen ejemplares disponibles para préstamo.
      *
      * @return Lista de libros disponibles
      */
-    List<Libro> listarLibrosDisponibles();
+
+    Page<Libro> listarLibrosDisponibles(int disponibles, Pageable pageable);
 
     /**
      * Obtiene los libros que pertenecen a una categoría específica.
@@ -61,6 +65,8 @@ public interface LibroService {
 
 
     Page<Libro> listarTodos(Pageable pageable);
+
+    Page<Libro> listarLibrosVencidos(Pageable pageable);
 
     /**
      * Crea un nuevo libro en el sistema.
@@ -91,4 +97,7 @@ public interface LibroService {
      * @throws NotFoundException si no existe el libro
      */
     void eliminar(Long id);
+
+    Page<Libro> buscarTextoCoincidenteAutorOtitulo(String texto, Pageable pageable);
+    
 }

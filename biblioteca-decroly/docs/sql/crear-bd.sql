@@ -1,9 +1,9 @@
 CREATE DATABASE IF NOT EXISTS biblioteca;
 
-CREATE USER IF NOT EXISTS 'dev'@'localhost'
-IDENTIFIED BY 'daw12';
+CREATE USER IF NOT EXISTS 'biblioteca'@'localhost'
+IDENTIFIED BY 'biblioteca';
 
 GRANT ALL PRIVILEGES ON biblioteca.*
-TO 'dev'@'localhost';
+TO 'biblioteca'@'localhost';
 
 FLUSH PRIVILEGES;

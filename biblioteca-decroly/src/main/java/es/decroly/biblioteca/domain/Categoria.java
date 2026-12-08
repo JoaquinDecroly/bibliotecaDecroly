@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.validator.constraints.UniqueElements;
 
 /**
  * Clase que representa una categoría de libros en el sistema de biblioteca.
@@ -29,6 +30,7 @@ public class Categoria {
 
     /** Nombre de la categoría */
     @Column(nullable = false, length = 50)
+    @UniqueElements
     @Schema(description = "Nombre de la categoría", example = "Literatura clásica")
     private String nombre;
 

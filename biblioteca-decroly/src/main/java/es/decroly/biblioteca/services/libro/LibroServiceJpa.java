@@ -1,14 +1,18 @@
 package es.decroly.biblioteca.services.libro;
 
+import es.decroly.biblioteca.domain.Categoria;
 import es.decroly.biblioteca.domain.Libro;
-import es.decroly.biblioteca.domain.Peticion;
 import es.decroly.biblioteca.dto.Libro.LibroDto;
+import es.decroly.biblioteca.exceptions.ConflictoException;
 import es.decroly.biblioteca.exceptions.RecursoNoEncontradoException;
+import es.decroly.biblioteca.repositories.CategoriaRepository;
 import es.decroly.biblioteca.repositories.LibroRepository;
+import es.decroly.biblioteca.repositories.PeticionRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.support.SimpleJpaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,6 +22,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class LibroServiceJpa implements LibroService {
     private final LibroRepository libroRepository;
+    private final CategoriaRepository categoriaRepository;
+    private final PeticionRepository peticionRepository;
 
     @Override
     public List<Libro> listarLibros() {
@@ -37,9 +43,23 @@ public class LibroServiceJpa implements LibroService {
     }
 
     @Override
-    public List<Libro> listarLibrosDisponibles() {
-        return listarLibros().stream()
-                .filter((libro -> libro.getDisponibles() > 0)).toList();
+    public boolean existeISBN(String isbn) {
+        return libroRepository.existsByIsbn(isbn);
+    }
+
+    @Override
+    public Page<Libro> buscarTextoCoincidenteAutorOtitulo(String texto, Pageable pageable){
+        return libroRepository.findByTextoContainingIgnoreCase(texto, pageable);
+    }
+
+    @Override
+    public int prestamosActivos(Long id, Pageable pageable) {
+        return libroRepository.contarPrestamosActivosPorLibro(id, pageable);
+    }
+
+    @Override
+    public Page<Libro> listarLibrosDisponibles(int disponibles, Pageable pageable) {
+        return libroRepository.findLibrosByDisponibles(disponibles, pageable);
     }
 
     @Override
@@ -68,8 +88,14 @@ public class LibroServiceJpa implements LibroService {
     }
 
     @Override
+    public Page<Libro> listarLibrosVencidos(Pageable pageable) {
+        return libroRepository.findPeticionesVencidas(pageable);
+    }
+
+    @Override
     public Libro crear(@Valid LibroDto libro) {
         Libro l = new Libro();
+        l.setIsbn(libro.isbn());
         l.setTitulo(libro.titulo());
         l.setAutor(libro.autor());
         l.setAnioPublicacion(libro.anioPublicacion());
@@ -91,9 +117,32 @@ public class LibroServiceJpa implements LibroService {
 
     @Override
     public Libro modificar(Long id, @Valid LibroDto libro) {
+
+        // Buscamos el libro que queremos modificar
         Libro l = buscarPorId(id);
+
+        // Comprobamos cuántos préstamos activos tiene este libro
+        int prestamosActivos = libroRepository.contarPrestamosActivosPorLibro(id);
+
+        // No podemos reducir los ejemplares por debajo de los préstamos activos
+        if (libro.ejemplares() < prestamosActivos) {
+            throw new ConflictoException("No se pueden reducir los ejemplares por debajo de los préstamos activos");
+        }
+
+        // Modificamos los datos
         l.setTitulo(libro.titulo());
         l.setAutor(libro.autor());
+        l.setAnioPublicacion(libro.anioPublicacion());
+        
+        Categoria categoria = categoriaRepository.findById(libro.categoriaId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Categoría no encontrada"));
+
+        l.setCategoria(categoria);
+        l.setEjemplares(libro.ejemplares());
+
+        // Recalculamos los ejemplares disponibles
+        l.setDisponibles(libro.ejemplares() - prestamosActivos);
+
         return libroRepository.save(l);
     }
 

@@ -2,7 +2,6 @@ package es.decroly.biblioteca.services.categoria;
 
 import es.decroly.biblioteca.domain.Categoria;
 import es.decroly.biblioteca.dto.Categoria.CategoriaCrearDto;
-import es.decroly.biblioteca.dto.Categoria.CategoriaDto;
 import jakarta.transaction.Transactional;
 
 import java.util.List;
@@ -35,6 +34,7 @@ public interface CategoriaService {
      * @return true si existe la categoría, false si no existe
      */
     boolean existePorId(Long id);
+    
 
 
     /**

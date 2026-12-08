@@ -3,6 +3,7 @@ package es.decroly.biblioteca.services.categoria;
 import es.decroly.biblioteca.domain.Categoria;
 import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.dto.Categoria.CategoriaCrearDto;
+import es.decroly.biblioteca.exceptions.ConflictoException;
 import es.decroly.biblioteca.exceptions.PeticionIncorrectaException;
 import es.decroly.biblioteca.exceptions.RecursoNoEncontradoException;
 import es.decroly.biblioteca.repositories.CategoriaRepository;
@@ -10,10 +11,8 @@ import es.decroly.biblioteca.repositories.LibroRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.List;
-import java.util.Scanner;
 
 @Service
 @RequiredArgsConstructor
@@ -42,30 +41,51 @@ public class CategoriaServiceJpa implements CategoriaService{
     public boolean existePorId(Long id) {
         return categoriaRepository.existsById(id);
     }
+    
+    
 
     @Override
     public Categoria crear(CategoriaCrearDto categoria) {
-        Categoria cat = new Categoria();
-        cat.setNombre(categoria.nombre());
-        cat.setDescripcion(categoria.descripcion());
+        boolean exist = existePorNombre(categoria.nombre());
+        
+        if(!exist){
+            Categoria cat = new Categoria();
+            cat.setNombre(categoria.nombre());
+            cat.setDescripcion(categoria.descripcion());
 
-        return categoriaRepository.save(cat);
+            return categoriaRepository.save(cat);
+        }else{
+            throw new ConflictoException("Esta categoría ya existe");
+        }
     }
 
     @Override
     public Categoria modificar(Long id, CategoriaCrearDto categoria) {
         Categoria cat = buscarPorId(id);
+
+        if (categoriaRepository.existsByNombreIgnoreCaseAndIdNot(categoria.nombre(), id)) {
+            throw new ConflictoException("El nombre de la categoría ya pertenece a otra categoría");
+        }
+
         cat.setNombre(categoria.nombre());
         cat.setDescripcion(categoria.descripcion());
+
         return categoriaRepository.save(cat);
     }
 
+
     @Override
     public void eliminar(Long id) {
-        if(categoriaRepository.existsById(id)){
-            categoriaRepository.deleteById(id);
+
+        if (!categoriaRepository.existsById(id)) {
+            throw new RecursoNoEncontradoException("Dicha categoría no existe");
         }
 
+        if (libroRepository.existsByCategoriaId(id)) {
+            throw new ConflictoException("No se puede eliminar la categoría porque tiene libros asociados");
+        }
+
+        categoriaRepository.deleteById(id);
     }
 
     @Override
