@@ -125,6 +125,7 @@ public class LibroServiceJpa implements LibroService {
         // Modificamos los datos
         l.setTitulo(libro.titulo());
         l.setAutor(libro.autor());
+        l.setIsbn(libro.isbn());
         l.setAnioPublicacion(libro.anioPublicacion());
         
         Categoria categoria = categoriaRepository.findById(libro.categoriaId())

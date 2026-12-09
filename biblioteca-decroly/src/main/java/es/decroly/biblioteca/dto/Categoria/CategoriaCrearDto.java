@@ -2,20 +2,19 @@ package es.decroly.biblioteca.dto.Categoria;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Null;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
+import org.hibernate.validator.constraints.UniqueElements;
 
 public record CategoriaCrearDto(
         @NotBlank(message = "El nombre es obligatorio")
-        @Size(min = 2, max = 50, message = "El nombre debe tener entre 2 y 50 caracteres")
+        @NotNull(message = "El nombre no puede ser nulo")
+        @Size(max = 50, message = "El nombre debe tener 50 caracteres como máximo")
         @Pattern(regexp = "^[\\p{L}\\p{M}][\\p{L}\\p{M} '-]*$",
                 message = "El nombre solo puede contener letras, espacios, apóstrofes y guiones")
+        @UniqueElements
         String nombre,
 
-        @Null(message = "La descripción es opcional")
-        @Size(min = 2, max = 255, message = "La descripción debe tener entre 2 y 255 caracteres")
+        @Size(max = 255, message = "La descripción es opcional y debe tener 255 caracteres como máximo")
         String descripcion
 ) {
 }

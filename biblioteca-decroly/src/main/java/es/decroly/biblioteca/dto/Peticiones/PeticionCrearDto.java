@@ -2,6 +2,7 @@ package es.decroly.biblioteca.dto.Peticiones;
 
 import es.decroly.biblioteca.anotations.FechaDevolucionPrevista;
 import es.decroly.biblioteca.domain.Libro;
+import jakarta.annotation.Nullable;
 import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.*;
 import org.hibernate.validator.constraints.UniqueElements;
@@ -12,7 +13,7 @@ public record PeticionCrearDto(
         @ManyToOne
         @UniqueElements
         @NotBlank
-        Libro libro,
+        Libro libroId,
 
         @NotBlank(message = "El nombre del socio asociado es obligatorio")
         @Size(min = 2, max = 100, message = "El nombre debe tener entre 2 y 100 caracteres")
@@ -24,12 +25,13 @@ public record PeticionCrearDto(
         @PastOrPresent
         LocalDate fechaPrestamo,
 
-        @NotNull
+
         @FutureOrPresent
         @FechaDevolucionPrevista
         LocalDate fechaDevolucionPrevista,
 
-        @Null
+        @Nullable
+        @FutureOrPresent
         LocalDate fechaDevolucion
 ) {
 }
