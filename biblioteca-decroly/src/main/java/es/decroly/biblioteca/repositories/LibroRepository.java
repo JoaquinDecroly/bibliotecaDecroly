@@ -43,4 +43,14 @@ public interface LibroRepository extends JpaRepository<Libro, Long> {
     AND p.fechaDevolucion IS NULL
 """)
     int contarPrestamosActivosPorLibro(Long libroId);
+
+    @Query("""
+    SELECT COUNT(p)
+    FROM Peticion p
+    WHERE p.libro.isbn = :isbn
+    AND p.fechaDevolucion IS NULL
+""")
+    int contarPrestamosActivosPorLibroIsbn(String isbn);
+
+
 }

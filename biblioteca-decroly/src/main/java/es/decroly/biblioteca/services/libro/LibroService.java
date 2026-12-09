@@ -33,6 +33,8 @@ public interface LibroService {
 
     boolean existeISBN(String isbn);
 
+    int prestamosActivos(Long id);
+
     /**
      * Lista los libros que tienen ejemplares disponibles para préstamo.
      *

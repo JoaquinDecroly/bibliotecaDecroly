@@ -12,7 +12,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.support.SimpleJpaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -53,8 +52,8 @@ public class LibroServiceJpa implements LibroService {
     }
 
     @Override
-    public int prestamosActivos(Long id, Pageable pageable) {
-        return libroRepository.contarPrestamosActivosPorLibro(id, pageable);
+    public int prestamosActivos(Long id) {
+        return libroRepository.contarPrestamosActivosPorLibro(id);
     }
 
     @Override
@@ -100,17 +99,11 @@ public class LibroServiceJpa implements LibroService {
         l.setAutor(libro.autor());
         l.setAnioPublicacion(libro.anioPublicacion());
         l.getCategoria().setId(libro.categoriaId());
-        l.setEjemplares(
-                (int)(listarLibros().stream()
-                        .filter(libro1 -> libro1.getAutor().equalsIgnoreCase(libro.autor()) && libro1.getIsbn().equals(libro.isbn()))
-                        .count())
-        );
+        l.setEjemplares(libro.ejemplares());
 
-        l.setDisponibles(
-                (int)(listarLibrosDisponibles().stream()
-                        .filter(libro1 -> libro1.getIsbn().equals(libro.isbn()) && libro1.getAutor().equalsIgnoreCase(l.getAutor()))
-                        .count())
-        );
+        int prestamosActivos = libroRepository.contarPrestamosActivosPorLibroIsbn(libro.isbn());
+
+        l.setDisponibles(libro.ejemplares() - prestamosActivos);
 
         return libroRepository.save(l);
     }

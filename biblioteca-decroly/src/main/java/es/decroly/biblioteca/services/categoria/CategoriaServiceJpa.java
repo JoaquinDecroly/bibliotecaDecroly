@@ -10,6 +10,8 @@ import es.decroly.biblioteca.repositories.CategoriaRepository;
 import es.decroly.biblioteca.repositories.LibroRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -89,10 +91,10 @@ public class CategoriaServiceJpa implements CategoriaService{
     }
 
     @Override
-    public List<Categoria> buscarNombreODescripcion(String texto) {
+    public Page<Categoria> buscarNombreODescripcion(String texto, Pageable pageable) {
         return categoriaRepository
                 .findDistinctByNombreContainingIgnoreCaseOrDescripcionContainingIgnoreCase(
-                        texto, texto);
+                        texto, texto, pageable);
     }
 
     @Transactional

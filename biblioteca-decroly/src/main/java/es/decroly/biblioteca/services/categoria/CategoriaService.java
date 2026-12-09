@@ -3,6 +3,8 @@ package es.decroly.biblioteca.services.categoria;
 import es.decroly.biblioteca.domain.Categoria;
 import es.decroly.biblioteca.dto.Categoria.CategoriaCrearDto;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -46,8 +48,6 @@ public interface CategoriaService {
      */
     Categoria crear(CategoriaCrearDto categoria);
 
-    List<Categoria> buscarNombreODescripcion(String texto);
-
     /**
      * Modifica una categoría existente.
      *
@@ -66,6 +66,8 @@ public interface CategoriaService {
      * @throws NotFoundException si no existe la categoría
      */
     void eliminar(Long id);
+
+    Page<Categoria> buscarNombreODescripcion(String texto, Pageable pageable);
 
     @Transactional
     int trasladar(Long origen, Long destino, boolean todos, Long idLibro);

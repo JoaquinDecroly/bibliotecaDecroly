@@ -10,6 +10,8 @@ import es.decroly.biblioteca.repositories.PeticionRepository;
 import es.decroly.biblioteca.services.libro.LibroService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -31,13 +33,13 @@ public class PeticionServiceJpa implements PeticionService {
     }
 
     @Override
-    public List<Peticion> listarActivos() {
-        return peticionRepository.findByFechaDevolucionIsNull();
+    public Page<Peticion> listarActivos(Pageable pageable) {
+        return peticionRepository.findByFechaDevolucionIsNull(pageable);
     }
 
     @Override
-    public List<Peticion> listarVencidos(LocalDate now) {
-        return peticionRepository.findByFechaDevolucionPrevistaBeforeAndFechaDevolucionIsNull(now);
+    public Page<Peticion> listarVencidos(LocalDate now, Pageable pageable) {
+        return peticionRepository.findByFechaDevolucionPrevistaBeforeAndFechaDevolucionIsNull(now, pageable);
     }
 
 

@@ -184,8 +184,8 @@ public class CategoriaRestController {
     @Operation(summary = "Buscar categorías por nombre o descripción")
     @ApiResponse(responseCode = "200", description = "Categorías encontradas")
     @GetMapping("/buscar")
-    public List<Categoria> buscarNombreODescripcion(
-            @RequestParam String texto) {
-        return categoriaService.buscarNombreODescripcion(texto);
+    public Page<Categoria> buscarNombreODescripcion(
+            @RequestParam String texto, Pageable pageable) {
+        return categoriaService.buscarNombreODescripcion(texto, pageable);
     }
 }
