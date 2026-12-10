@@ -2,6 +2,7 @@ package es.decroly.biblioteca.services.libro;
 
 import es.decroly.biblioteca.domain.Categoria;
 import es.decroly.biblioteca.domain.Libro;
+import es.decroly.biblioteca.domain.Peticion;
 import es.decroly.biblioteca.dto.Libro.LibroCrearDto;
 import es.decroly.biblioteca.dto.Libro.LibroDto;
 import es.decroly.biblioteca.exceptions.ConflictoException;
@@ -15,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -54,12 +56,12 @@ public class LibroServiceJpa implements LibroService {
 
     @Override
     public int prestamosActivos(Long id) {
-        return libroRepository.contarPrestamosActivosPorLibro(id);
+        return peticionRepository.contarPrestamosActivosPorLibro(id);
     }
 
     @Override
     public Page<Libro> listarLibrosDisponibles(int disponibles, Pageable pageable) {
-        return libroRepository.findLibrosByDisponibles(disponibles, pageable);
+        return libroRepository.findLibroByDisponiblesGreaterThan(disponibles, pageable);
     }
 
     @Override
@@ -88,8 +90,8 @@ public class LibroServiceJpa implements LibroService {
     }
 
     @Override
-    public Page<Libro> listarLibrosVencidos(Pageable pageable) {
-        return libroRepository.findPeticionesVencidas(pageable);
+    public Page<Peticion> listarLibrosVencidos(Pageable pageable) {
+        return peticionRepository.findPeticionesVencidas(LocalDate.now(), pageable);
     }
 
     @Override
@@ -102,11 +104,22 @@ public class LibroServiceJpa implements LibroService {
         l.getCategoria().setId(libro.categoriaId());
         l.setEjemplares((int) (listarLibros().stream().filter((p)-> p.getTitulo() == libro.titulo()).count()));
 
-        int prestamosActivos = libroRepository.contarPrestamosActivosPorLibroIsbn(libro.isbn());
+        int prestamosActivos = peticionRepository.contarPrestamosActivosPorLibro(l.getId());
+        int ejemplares = ((int) (listarLibros().stream().filter((p)-> p.getTitulo() == libro.titulo()).count()));
 
-        l.setDisponibles( ((int) (listarLibros().stream().filter((p)-> p.getTitulo() == libro.titulo()).count())) - prestamosActivos);
+        // No podemos reducir los ejemplares por debajo de los préstamos activos
+        if (ejemplares < prestamosActivos) {
+            throw new ConflictoException("No se pueden reducir los ejemplares por debajo de los préstamos activos");
+        }
 
-        return libroRepository.save(l);
+        l.setDisponibles( ejemplares - prestamosActivos);
+
+        if (libroRepository.existsByIsbn(libro.isbn())) {
+            throw new ConflictoException("Ya existe un libro con ese ISBN");
+
+        }else{
+            return libroRepository.save(l);
+        }
     }
 
     @Override
@@ -116,7 +129,7 @@ public class LibroServiceJpa implements LibroService {
         Libro l = buscarPorId(id);
 
         // Comprobamos cuántos préstamos activos tiene este libro
-        int prestamosActivos = libroRepository.contarPrestamosActivosPorLibro(id);
+        int prestamosActivos = peticionRepository.contarPrestamosActivosPorLibro(id);
 
         // No podemos reducir los ejemplares por debajo de los préstamos activos
         if (libro.ejemplares() < prestamosActivos) {

@@ -15,7 +15,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -28,7 +27,7 @@ public class PeticionServiceJpa implements PeticionService {
     private final LibroService libroService;
 
     @Override
-    public List<Peticion> listar() {
+    public Page<Peticion> listar() {
         return peticionRepository.findAll();
     }
 
@@ -39,7 +38,12 @@ public class PeticionServiceJpa implements PeticionService {
 
     @Override
     public Page<Peticion> listarVencidos(LocalDate now, Pageable pageable) {
-        return peticionRepository.findByFechaDevolucionPrevistaBeforeAndFechaDevolucionIsNull(now, pageable);
+        return peticionRepository.findPeticionesVencidas(LocalDate.now(), pageable);
+    }
+
+    @Override
+    public long nPrestamosActivos(Long id){
+        return peticionRepository.contarPrestamosActivosPorLibro(id);
     }
 
 

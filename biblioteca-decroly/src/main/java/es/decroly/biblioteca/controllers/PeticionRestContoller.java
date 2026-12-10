@@ -60,11 +60,11 @@ public class PeticionRestContoller {
     @Operation(summary = "Listar todos los préstamos")
     @ApiResponse(responseCode = "200", description = "Colección de préstamos")
     @GetMapping
-    public List listarPeticiones(
+    public Page<Peticion> listarPeticiones(
             @RequestParam(required = false) Boolean activos, Pageable pageable) {
 
         if (activos != null && activos) {
-            return (List) peticionService.listarActivos(pageable);
+            return  peticionService.listarActivos(pageable);
         }
 
         return peticionService.listar();

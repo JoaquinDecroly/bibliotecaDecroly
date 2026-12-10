@@ -30,7 +30,6 @@ public class Categoria {
 
     /** Nombre de la categoría */
     @Column(nullable = false, unique = true, length = 50)
-    @UniqueElements
     @Schema(description = "Nombre de la categoría", example = "Literatura clásica")
     private String nombre;
 

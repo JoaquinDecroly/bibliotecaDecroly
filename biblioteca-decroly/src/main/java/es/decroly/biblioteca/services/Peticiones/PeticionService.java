@@ -6,15 +6,17 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 
 public interface PeticionService {
-    List<Peticion> listar();
+    Page<Peticion> listar();
 
     Page<Peticion> listarActivos(Pageable pageable);
 
     Page<Peticion> listarVencidos(LocalDate now, Pageable pageable);
+
+
+    long nPrestamosActivos(Long id);
 
     Optional<Peticion> buscarPorId(Long id);
     Peticion crear(PeticionCrearDto datos);

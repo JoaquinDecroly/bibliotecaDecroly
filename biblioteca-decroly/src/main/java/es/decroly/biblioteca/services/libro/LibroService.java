@@ -1,6 +1,7 @@
 package es.decroly.biblioteca.services.libro;
 
 import es.decroly.biblioteca.domain.Libro;
+import es.decroly.biblioteca.domain.Peticion;
 import es.decroly.biblioteca.dto.Libro.LibroCrearDto;
 import es.decroly.biblioteca.dto.Libro.LibroDto;
 import jakarta.validation.Valid;
@@ -68,7 +69,7 @@ public interface LibroService {
 
     Page<Libro> listarTodos(Pageable pageable);
 
-    Page<Libro> listarLibrosVencidos(Pageable pageable);
+    Page<Peticion> listarLibrosVencidos(Pageable pageable);
 
     /**
      * Crea un nuevo libro en el sistema.
