@@ -11,9 +11,9 @@ import java.time.LocalDate;
 
 public record LibroCrearDto(
         @NotBlank
-        @UniqueElements
-        @ISBN
-        String ISBN,
+//        @ISBN
+        @Pattern(regexp = "\\d{13}")
+        String isbn,
 
         @NotBlank
         @Size(min = 3)
@@ -31,7 +31,7 @@ public record LibroCrearDto(
         @Max(value = 2026, message = "El año no puede ser superior al año actual")
         int anioPublicacion,
 
-        @NotBlank
+        @NotNull
         Long categoriaId
 
 ) {

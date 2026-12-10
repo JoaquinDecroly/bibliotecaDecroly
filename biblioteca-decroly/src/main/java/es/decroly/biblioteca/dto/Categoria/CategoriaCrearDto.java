@@ -1,6 +1,7 @@
 package es.decroly.biblioteca.dto.Categoria;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.*;
 import org.hibernate.validator.constraints.UniqueElements;
@@ -11,7 +12,7 @@ public record CategoriaCrearDto(
         @Size(max = 50, message = "El nombre debe tener 50 caracteres como máximo")
         @Pattern(regexp = "^[\\p{L}\\p{M}][\\p{L}\\p{M} '-]*$",
                 message = "El nombre solo puede contener letras, espacios, apóstrofes y guiones")
-        @UniqueElements
+
         String nombre,
 
         @Size(max = 255, message = "La descripción es opcional y debe tener 255 caracteres como máximo")

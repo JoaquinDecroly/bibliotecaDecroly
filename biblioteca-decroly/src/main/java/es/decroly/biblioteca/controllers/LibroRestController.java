@@ -1,6 +1,7 @@
 package es.decroly.biblioteca.controllers;
 
 import es.decroly.biblioteca.domain.Libro;
+import es.decroly.biblioteca.dto.Libro.LibroCrearDto;
 import es.decroly.biblioteca.dto.Libro.LibroDto;
 import es.decroly.biblioteca.repositories.LibroRepository;
 import es.decroly.biblioteca.services.libro.LibroService;
@@ -59,8 +60,8 @@ public class LibroRestController {
     @Operation(summary = "Listar libros disponibles")
     @ApiResponse(responseCode = "200", description = "Libros con algún ejemplar disponible")
     @GetMapping("/disponibles")
-    public List<Libro> listarLibrosDisponibles(){
-        return libroService.listarLibrosDisponibles();
+    public Page<Libro> listarLibrosDisponibles(@RequestParam(required = true) int disponibles, Pageable pageable){
+        return libroService.listarLibrosDisponibles(disponibles, pageable);
     }
 
     /**
@@ -136,7 +137,7 @@ public class LibroRestController {
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Libro add(@Valid @RequestBody LibroDto dto) {
+    public Libro add(@Valid @RequestBody LibroCrearDto dto) {
         return libroService.crear(dto);
     }
 

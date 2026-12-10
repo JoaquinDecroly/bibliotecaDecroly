@@ -50,17 +50,16 @@ public class PeticionServiceJpa implements PeticionService {
 
     @Override
     public Peticion crear(@Valid PeticionCrearDto datos) {
-        Libro l = libroService.buscarPorId(datos.libro().getId());
+        Libro l = libroService.buscarPorId(datos.libroId());
         if(l != null){
             Peticion peticion = new Peticion();
-            peticion.setLibro(datos.libro());
+            peticion.setLibro(l);
             peticion.setNombreSocio(datos.nombreSocio());
-            peticion.setFechaPrestamo(datos.fechaPrestamo());
 
-            // Calcular fechaDevolucionPrevista usando diasPrestamo de application.properties
-            if (datos.fechaPrestamo() != null) {
-                peticion.setFechaDevolucionPrevista(datos.fechaPrestamo().plusDays(bibliotecaProperties.diasPrestamo()));
-            }
+//            // Calcular fechaDevolucionPrevista usando diasPrestamo de application.properties
+//            if (datos.nombreSocio() != null) {
+//                peticion.setFechaDevolucionPrevista(datos.nombreSocio().plusDays(bibliotecaProperties.diasPrestamo()));
+//            }
 
             for(Peticion pL : peticionRepository.findAll()){
                 if(pL.getLibro() != null){
@@ -78,18 +77,18 @@ public class PeticionServiceJpa implements PeticionService {
     @Override
     public Peticion modificar(Long id, @Valid PeticionCrearDto datos) {
         Optional<Peticion> peticion = buscarPorId(id);
+        Libro l = libroService.buscarPorId(datos.libroId());
         
         if(peticion.isPresent()) {
-            peticion.get().setLibro(datos.libro());
+            peticion.get().setLibro(l);
             peticion.get().setNombreSocio(datos.nombreSocio());
-            peticion.get().setFechaPrestamo(datos.fechaPrestamo());
 
             // Calcular fechaDevolucionPrevista usando diasPrestamo de application.properties
-            if (datos.fechaPrestamo() != null) {
-                peticion.get().setFechaDevolucionPrevista(datos.fechaPrestamo().plusDays(bibliotecaProperties.diasPrestamo()));
-            }else{
-                throw new ConflictoException("No existe tal petición");
-            }
+//            if (datos.fechaPrestamo() != null) {
+//                peticion.get().setFechaDevolucionPrevista(datos.fechaPrestamo().plusDays(bibliotecaProperties.diasPrestamo()));
+//            }else{
+//                throw new ConflictoException("No existe tal petición");
+//            }
 
             Peticion p = peticion.get();
 

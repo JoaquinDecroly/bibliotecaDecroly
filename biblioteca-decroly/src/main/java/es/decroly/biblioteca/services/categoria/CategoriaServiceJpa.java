@@ -48,7 +48,7 @@ public class CategoriaServiceJpa implements CategoriaService{
 
     @Override
     public Categoria crear(CategoriaCrearDto categoria) {
-        boolean exist = existePorNombre(categoria.nombre());
+        boolean exist = categoriaRepository.findAll().contains(categoria);
         
         if(!exist){
             Categoria cat = new Categoria();

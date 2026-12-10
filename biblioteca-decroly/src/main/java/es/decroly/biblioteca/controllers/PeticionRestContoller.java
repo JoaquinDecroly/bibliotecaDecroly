@@ -14,6 +14,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.*;
@@ -58,11 +60,11 @@ public class PeticionRestContoller {
     @Operation(summary = "Listar todos los préstamos")
     @ApiResponse(responseCode = "200", description = "Colección de préstamos")
     @GetMapping
-    public List<Peticion> listarPeticiones(
-            @RequestParam(required = false) Boolean activos) {
+    public List listarPeticiones(
+            @RequestParam(required = false) Boolean activos, Pageable pageable) {
 
         if (activos != null && activos) {
-            return peticionService.listarActivos();
+            return (List) peticionService.listarActivos(pageable);
         }
 
         return peticionService.listar();
@@ -80,8 +82,8 @@ public class PeticionRestContoller {
     @Operation(summary = "Listar préstamos vencidos")
     @ApiResponse(responseCode = "200", description = "Colección de préstamos vencidos")
     @GetMapping("/vencidos")
-    public List<Peticion> listarVencidos() {
-        return peticionService.listarVencidos(LocalDate.now());
+    public Page<Peticion> listarVencidos(Pageable pageable) {
+        return peticionService.listarVencidos(LocalDate.now(), pageable);
     }
 
 
@@ -108,8 +110,8 @@ public class PeticionRestContoller {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Peticion add(@Valid @RequestBody PeticionCrearDto dto) {
-        Libro l = libroService.buscarPorId(dto.libro().getId());
-        Optional<Peticion> p = peticionService.buscarPorId(dto.libro().getId());
+        Libro l = libroService.buscarPorId(dto.libroId());
+        Optional<Peticion> p = peticionService.buscarPorId(dto.libroId());
 
         if(l != null) {
             if(p.isEmpty()){

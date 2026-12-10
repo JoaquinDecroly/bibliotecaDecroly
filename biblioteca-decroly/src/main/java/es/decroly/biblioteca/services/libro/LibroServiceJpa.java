@@ -2,6 +2,7 @@ package es.decroly.biblioteca.services.libro;
 
 import es.decroly.biblioteca.domain.Categoria;
 import es.decroly.biblioteca.domain.Libro;
+import es.decroly.biblioteca.dto.Libro.LibroCrearDto;
 import es.decroly.biblioteca.dto.Libro.LibroDto;
 import es.decroly.biblioteca.exceptions.ConflictoException;
 import es.decroly.biblioteca.exceptions.RecursoNoEncontradoException;
@@ -92,18 +93,18 @@ public class LibroServiceJpa implements LibroService {
     }
 
     @Override
-    public Libro crear(@Valid LibroDto libro) {
+    public Libro crear(@Valid LibroCrearDto libro) {
         Libro l = new Libro();
         l.setIsbn(libro.isbn());
         l.setTitulo(libro.titulo());
         l.setAutor(libro.autor());
         l.setAnioPublicacion(libro.anioPublicacion());
         l.getCategoria().setId(libro.categoriaId());
-        l.setEjemplares(libro.ejemplares());
+        l.setEjemplares((int) (listarLibros().stream().filter((p)-> p.getTitulo() == libro.titulo()).count()));
 
         int prestamosActivos = libroRepository.contarPrestamosActivosPorLibroIsbn(libro.isbn());
 
-        l.setDisponibles(libro.ejemplares() - prestamosActivos);
+        l.setDisponibles( ((int) (listarLibros().stream().filter((p)-> p.getTitulo() == libro.titulo()).count())) - prestamosActivos);
 
         return libroRepository.save(l);
     }
