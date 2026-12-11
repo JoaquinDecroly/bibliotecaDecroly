@@ -4,6 +4,7 @@ package es.decroly.biblioteca.controllers;
 import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.domain.Peticion;
 import es.decroly.biblioteca.dto.Peticiones.PeticionCrearDto;
+import es.decroly.biblioteca.dto.Peticiones.PeticionDto;
 import es.decroly.biblioteca.exceptions.ConflictoException;
 import es.decroly.biblioteca.services.Peticiones.PeticionService;
 import es.decroly.biblioteca.services.libro.LibroService;
@@ -40,7 +41,6 @@ public class PeticionRestContoller {
 
     /** Servicio de peticiones para la lógica de negocio */
     private final PeticionService peticionService;
-    private final LibroService libroService;
 
 
     // ================== ENDPOINTS PETICIONES ==================
@@ -64,10 +64,10 @@ public class PeticionRestContoller {
             @RequestParam(required = false) Boolean activos, Pageable pageable) {
 
         if (activos != null && activos) {
-            return  peticionService.listarActivos(pageable);
+            return peticionService.listarActivos(pageable);
         }
 
-        return peticionService.listar();
+        return peticionService.listar(pageable);
     }
 
 
@@ -109,19 +109,23 @@ public class PeticionRestContoller {
                     schema = @Schema(implementation = ProblemDetail.class)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Peticion add(@Valid @RequestBody PeticionCrearDto dto) {
-        Libro l = libroService.buscarPorId(dto.libroId());
-        Optional<Peticion> p = peticionService.buscarPorId(dto.libroId());
+    public PeticionDto add(@Valid @RequestBody PeticionCrearDto dto) {
+//        Libro l = libroService.buscarPorId(dto.libroId());
+//        Optional<Peticion> p = peticionService.buscarPorId(dto.libroId());
+//
+//        if(l != null) {
+//            if(p.isEmpty()){
+//                return peticionService.crear(dto);
+//            }else{
+//                throw new ConflictoException("Dicha petición ya existe");
+//            }
+//        }else{
+//            throw new ConflictoException("El libro que quiere o no existe, o no se encontró");
+//        }
 
-        if(l != null) {
-            if(p.isEmpty()){
-                return peticionService.crear(dto);
-            }else{
-                throw new ConflictoException("Dicha petición ya existe");
-            }
-        }else{
-            throw new ConflictoException("El libro que quiere o no existe, o no se encontró");
-        }
+        Peticion p = peticionService.crear(dto);
+
+        return convertirADto(p);
     }
 
 
@@ -143,19 +147,37 @@ public class PeticionRestContoller {
             content = @Content(mediaType = "application/problem+json",
                     schema = @Schema(implementation = ProblemDetail.class)))
     @PutMapping("/{id}/devolucion")
-    public void devolver(@PathVariable Long id) {
-        Libro l = libroService.buscarPorId(id);
-        Optional<Peticion> p = peticionService.buscarPorId(id);
+    public PeticionDto devolver(@PathVariable Long id) {
+//        Libro l = libroService.buscarPorId(id);
+//        Optional<Peticion> p = peticionService.buscarPorId(id);
+//
+//        if(l != null) {
+//            if(p.isPresent()){
+//                peticionService.devolver(id);
+//            }else{
+//                throw new ConflictoException("Dicha petición no existe");
+//            }
+//        }else{
+//            throw new ConflictoException("El libro que quiere o no existe, o no se encontró");
+//        }
 
-        if(l != null) {
-            if(p.isPresent()){
-                peticionService.devolver(id);
-            }else{
-                throw new ConflictoException("Dicha petición no existe");
-            }
-        }else{
-            throw new ConflictoException("El libro que quiere o no existe, o no se encontró");
-        }
+        Peticion p = peticionService.devolver(id);
+
+        return convertirADto(p);
+    }
+
+
+    //-------AUXILIAR-----------
+    private PeticionDto convertirADto(Peticion p) {
+        return new PeticionDto(
+                p.getId(),
+                p.getLibro().getId(),
+                p.getLibro().getTitulo(),
+                p.getNombreSocio(),
+                p.getFechaPrestamo(),
+                p.getFechaDevolucionPrevista(),
+                p.getFechaDevolucion()
+        );
     }
 
 }

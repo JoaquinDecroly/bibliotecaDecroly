@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 public interface PeticionService {
-    Page<Peticion> listar();
+    Page<Peticion> listar(Pageable pageable);
 
     Page<Peticion> listarActivos(Pageable pageable);
 
@@ -20,6 +20,6 @@ public interface PeticionService {
 
     Optional<Peticion> buscarPorId(Long id);
     Peticion crear(PeticionCrearDto datos);
-    Peticion modificar(Long id, PeticionCrearDto datos);
-    void devolver(Long id);
+//    Peticion modificar(Long id, PeticionCrearDto datos);
+    Peticion devolver(Long id);
 }
