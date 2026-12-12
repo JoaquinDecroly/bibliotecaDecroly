@@ -45,7 +45,7 @@ public class LibroServiceJpa implements LibroService {
 
     @Override
     public boolean existeISBN(String isbn, Long id) {
-        return libroRepository.exis(isbn);
+        return libroRepository.existsByIsbn(isbn);
     }
 
     @Override
@@ -65,6 +65,11 @@ public class LibroServiceJpa implements LibroService {
 
     @Override
     public Page<Libro> obtenerLibrosDeCategoria(Long id, Pageable pageable) {
+
+        categoriaRepository.findById(id)
+                .orElseThrow(() ->
+                        new RecursoNoEncontradoException("No existe esa categoría"));
+
         return libroRepository.findAllByCategoriaId(id, pageable);
     }
 

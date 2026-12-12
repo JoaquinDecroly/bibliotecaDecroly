@@ -60,14 +60,19 @@ public class PeticionRestContoller {
     @Operation(summary = "Listar todos los préstamos")
     @ApiResponse(responseCode = "200", description = "Colección de préstamos")
     @GetMapping
-    public Page<Peticion> listarPeticiones(
-            @RequestParam(required = false) Boolean activos, Pageable pageable) {
+    public Page<PeticionDto> listarPeticiones(
+            @RequestParam(required = false) Boolean activos,
+            Pageable pageable) {
 
-        if (activos != null && activos) {
-            return peticionService.listarActivos(pageable);
+        Page<Peticion> peticiones;
+
+        if (Boolean.TRUE.equals(activos)) {
+            peticiones = peticionService.listarActivos(pageable);
+        } else {
+            peticiones = peticionService.listar(pageable);
         }
 
-        return peticionService.listar(pageable);
+        return peticiones.map(this::convertirADto);
     }
 
 
@@ -82,8 +87,12 @@ public class PeticionRestContoller {
     @Operation(summary = "Listar préstamos vencidos")
     @ApiResponse(responseCode = "200", description = "Colección de préstamos vencidos")
     @GetMapping("/vencidos")
-    public Page<Peticion> listarVencidos(Pageable pageable) {
-        return peticionService.listarVencidos(LocalDate.now(), pageable);
+    public Page<PeticionDto> listarVencidos(Pageable pageable) {
+
+        Page<Peticion> peticiones =
+                peticionService.listarVencidos(LocalDate.now(), pageable);
+
+        return peticiones.map(this::convertirADto);
     }
 
 

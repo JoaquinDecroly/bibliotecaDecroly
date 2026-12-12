@@ -46,19 +46,34 @@ public class CategoriaServiceJpa implements CategoriaService{
     
     
 
+//    @Override
+//    public Categoria crear(CategoriaCrearDto categoria) {
+//        boolean exist = categoriaRepository.findAll().contains(categoria);
+//        
+//        if(!exist){
+//            Categoria cat = new Categoria();
+//            cat.setNombre(categoria.nombre());
+//            cat.setDescripcion(categoria.descripcion());
+//
+//            return categoriaRepository.save(cat);
+//        }else{
+//            throw new ConflictoException("Esta categoría ya existe");
+//        }
+//    }
     @Override
     public Categoria crear(CategoriaCrearDto categoria) {
-        boolean exist = categoriaRepository.findAll().contains(categoria);
-        
-        if(!exist){
-            Categoria cat = new Categoria();
-            cat.setNombre(categoria.nombre());
-            cat.setDescripcion(categoria.descripcion());
-
-            return categoriaRepository.save(cat);
-        }else{
+    
+        // Comprobar nombre repetido ignorando mayúsculas
+        if (categoriaRepository.existsByNombreIgnoreCase(categoria.nombre())) {
             throw new ConflictoException("Esta categoría ya existe");
         }
+    
+        Categoria cat = new Categoria();
+    
+        cat.setNombre(categoria.nombre());
+        cat.setDescripcion(categoria.descripcion());
+    
+        return categoriaRepository.save(cat);
     }
 
     @Override

@@ -100,8 +100,6 @@ public interface LibroService {
      */
     void eliminar(Long id);
 
-    boolean existeISBNeIdNo(String isbn, Long id);
-
     boolean existeISBN(String isbn, Long id);
 
     Page<Libro> buscarTextoCoincidenteAutorOtitulo(String texto, Pageable pageable);

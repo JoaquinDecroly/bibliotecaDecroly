@@ -61,8 +61,11 @@ public class LibroRestController {
     @Operation(summary = "Listar libros disponibles")
     @ApiResponse(responseCode = "200", description = "Libros con algún ejemplar disponible")
     @GetMapping("/disponibles")
-    public Page<Libro> listarLibrosDisponibles(@RequestParam(required = true) int disponibles, Pageable pageable){
-        return libroService.listarLibrosDisponibles(disponibles, pageable);
+    public Page<LibroRespuestaDto> listarLibrosDisponibles(Pageable pageable) {
+
+        Page<Libro> libros = libroService.listarLibrosDisponibles(0, pageable);
+
+        return libros.map(this::convertirADto);
     }
 
     /**
