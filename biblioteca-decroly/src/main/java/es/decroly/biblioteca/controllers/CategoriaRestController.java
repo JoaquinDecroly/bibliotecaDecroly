@@ -4,6 +4,7 @@ import es.decroly.biblioteca.domain.Categoria;
 import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.dto.Categoria.CategoriaCrearDto;
 import es.decroly.biblioteca.dto.Categoria.CategoriaDto;
+import es.decroly.biblioteca.dto.Libro.LibroRespuestaDto;
 import es.decroly.biblioteca.services.categoria.CategoriaService;
 import es.decroly.biblioteca.services.libro.LibroService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -95,8 +96,21 @@ public class CategoriaRestController {
     @ApiResponse(responseCode = "404", description = "Categoría no encontrada",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @GetMapping("/{id}/libros")
-    public Page<Libro> listarLibrosCategoria(@PathVariable Long id, Pageable pageable){
-        return libroService.obtenerLibrosDeCategoria(id, pageable);
+    public Page<LibroRespuestaDto> listarLibrosCategoria(
+            @PathVariable Long id, Pageable pageable) {
+
+        Page<Libro> libros = libroService.obtenerLibrosDeCategoria(id, pageable);
+
+        return libros.map(l -> new LibroRespuestaDto(
+                l.getId(),
+                l.getIsbn(),
+                l.getTitulo(),
+                l.getAutor(),
+                l.getAnioPublicacion(),
+                l.getEjemplares(),
+                l.getDisponibles(),
+                l.getCategoria().getId()
+        ));
     }
 
     /**
@@ -187,5 +201,20 @@ public class CategoriaRestController {
     public Page<Categoria> buscarNombreODescripcion(
             @RequestParam String texto, Pageable pageable) {
         return categoriaService.buscarNombreODescripcion(texto, pageable);
+    }
+
+    //-------AUXILIAR---------
+    private LibroRespuestaDto convertirADto(Libro l) {
+
+        return new LibroRespuestaDto(
+                l.getId(),
+                l.getIsbn(),
+                l.getTitulo(),
+                l.getAutor(),
+                l.getAnioPublicacion(),
+                l.getEjemplares(),
+                l.getDisponibles(),
+                l.getCategoria().getId()
+        );
     }
 }

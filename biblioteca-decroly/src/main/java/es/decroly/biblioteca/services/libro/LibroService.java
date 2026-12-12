@@ -31,8 +31,7 @@ public interface LibroService {
      * @throws NotFoundException si no existe un libro con ese ID
      */
     Libro buscarPorId(Long id);
-
-    boolean existeISBN(String isbn);
+    
 
     int prestamosActivos(Long id);
 
@@ -100,6 +99,10 @@ public interface LibroService {
      * @throws NotFoundException si no existe el libro
      */
     void eliminar(Long id);
+
+    boolean existeISBNeIdNo(String isbn, Long id);
+
+    boolean existeISBN(String isbn, Long id);
 
     Page<Libro> buscarTextoCoincidenteAutorOtitulo(String texto, Pageable pageable);
     

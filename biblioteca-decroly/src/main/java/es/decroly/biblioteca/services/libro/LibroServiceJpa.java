@@ -18,7 +18,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -45,8 +44,8 @@ public class LibroServiceJpa implements LibroService {
     }
 
     @Override
-    public boolean existeISBN(String isbn) {
-        return libroRepository.existsByIsbn(isbn);
+    public boolean existeISBN(String isbn, Long id) {
+        return libroRepository.exis(isbn);
     }
 
     @Override
@@ -76,7 +75,7 @@ public class LibroServiceJpa implements LibroService {
 
     @Override
     public Page<Libro> listarLibrosPorTexto(String texto, Pageable pageable) {
-        return null;
+        return libroRepository.findByTextoContainingIgnoreCase(texto, pageable);
     }
 
     @Override
@@ -94,92 +93,193 @@ public class LibroServiceJpa implements LibroService {
         return peticionRepository.findPeticionesVencidas(LocalDate.now(), pageable);
     }
 
+//    @Override
+//    public Libro crear(@Valid LibroCrearDto libro) {
+//
+//        // Comprobar ISBN repetido
+//        if (libroRepository.existsByIsbn(libro.isbn())) {
+//            throw new ConflictoException("Ya existe un libro con ese ISBN");
+//        }
+//
+//        // Buscar categoría
+//        Categoria categoria = categoriaRepository.findById(libro.categoriaId())
+//                .orElseThrow(() ->
+//                        new RecursoNoEncontradoException("No existe esa categoría"));
+//
+//        Libro l = new Libro();
+//        l.setIsbn(libro.isbn());
+//        l.setTitulo(libro.titulo());
+//        l.setAutor(libro.autor());
+//        l.setAnioPublicacion(libro.anioPublicacion());
+//        l.getCategoria().setId(libro.categoriaId());
+//        l.setEjemplares((int) (listarLibros().stream().filter((p)-> p.getTitulo() == libro.titulo()).count()));
+//
+//        int prestamosActivos = peticionRepository.contarPrestamosActivosPorLibro(l.getId());
+//        int ejemplares = ((int) (listarLibros().stream().filter((p)-> p.getTitulo() == libro.titulo()).count()));
+//
+//        // No podemos reducir los ejemplares por debajo de los préstamos activos
+//        if (ejemplares < prestamosActivos) {
+//            throw new ConflictoException("No se pueden reducir los ejemplares por debajo de los préstamos activos");
+//        }
+//
+//        l.setDisponibles( ejemplares - prestamosActivos);
+//
+//        if (libroRepository.existsByIsbn(libro.isbn())) {
+//            throw new ConflictoException("Ya existe un libro con ese ISBN");
+//
+//        }else{
+//            return libroRepository.save(l);
+//        }
+//    }
+
     @Override
     public Libro crear(@Valid LibroCrearDto libro) {
+
+        // Comprobar ISBN repetido
+        if (libroRepository.existsByIsbn(libro.isbn())) {
+            throw new ConflictoException("Ya existe un libro con ese ISBN");
+        }
+
+        // Buscar categoría
+        Categoria categoria = categoriaRepository.findById(libro.categoriaId())
+                .orElseThrow(() ->
+                        new RecursoNoEncontradoException("No existe esa categoría"));
+
+        // Crear libro
         Libro l = new Libro();
+
         l.setIsbn(libro.isbn());
         l.setTitulo(libro.titulo());
         l.setAutor(libro.autor());
         l.setAnioPublicacion(libro.anioPublicacion());
-        l.getCategoria().setId(libro.categoriaId());
-        l.setEjemplares((int) (listarLibros().stream().filter((p)-> p.getTitulo() == libro.titulo()).count()));
+        l.setCategoria(categoria);
 
-        int prestamosActivos = peticionRepository.contarPrestamosActivosPorLibro(l.getId());
-        int ejemplares = ((int) (listarLibros().stream().filter((p)-> p.getTitulo() == libro.titulo()).count()));
+        // Los disponibles inicialmente son iguales a los ejemplares
+        l.setEjemplares(libro.ejemplares());
+        l.setDisponibles(libro.ejemplares());
 
-        // No podemos reducir los ejemplares por debajo de los préstamos activos
-        if (ejemplares < prestamosActivos) {
-            throw new ConflictoException("No se pueden reducir los ejemplares por debajo de los préstamos activos");
-        }
-
-        l.setDisponibles( ejemplares - prestamosActivos);
-
-        if (libroRepository.existsByIsbn(libro.isbn())) {
-            throw new ConflictoException("Ya existe un libro con ese ISBN");
-
-        }else{
-            return libroRepository.save(l);
-        }
+        return libroRepository.save(l);
     }
+
+//    @Override
+//    public Libro modificar(Long id, @Valid LibroDto libro) {
+//
+//        // Buscamos el libro que queremos modificar
+//        Libro l = buscarPorId(id);
+//
+//        // Comprobamos cuántos préstamos activos tiene este libro
+//        int prestamosActivos = peticionRepository.contarPrestamosActivosPorLibro(id);
+//
+//        // No podemos reducir los ejemplares por debajo de los préstamos activos
+//        if (libro.ejemplares() < prestamosActivos) {
+//            throw new ConflictoException("No se pueden reducir los ejemplares por debajo de los préstamos activos");
+//        }
+//
+//        // Modificamos los datos
+//        l.setTitulo(libro.titulo());
+//        l.setAutor(libro.autor());
+//        l.setIsbn(libro.isbn());
+//        l.setAnioPublicacion(libro.anioPublicacion());
+//        
+//        Categoria categoria = categoriaRepository.findById(libro.categoriaId())
+//                .orElseThrow(() -> new RecursoNoEncontradoException("Categoría no encontrada"));
+//
+//        l.setCategoria(categoria);
+//        l.setEjemplares(libro.ejemplares());
+//
+//        // Recalculamos los ejemplares disponibles
+//        l.setDisponibles(libro.ejemplares() - prestamosActivos);
+//
+//        return libroRepository.save(l);
+//    }
 
     @Override
     public Libro modificar(Long id, @Valid LibroDto libro) {
 
-        // Buscamos el libro que queremos modificar
+        // Buscar libro
         Libro l = buscarPorId(id);
 
-        // Comprobamos cuántos préstamos activos tiene este libro
-        int prestamosActivos = peticionRepository.contarPrestamosActivosPorLibro(id);
-
-        // No podemos reducir los ejemplares por debajo de los préstamos activos
-        if (libro.ejemplares() < prestamosActivos) {
-            throw new ConflictoException("No se pueden reducir los ejemplares por debajo de los préstamos activos");
+        // Comprobar ISBN repetido en otro libro
+        if (libroRepository.existsByIsbnAndIdNot(libro.isbn(), id)) {
+            throw new ConflictoException("Ese ISBN ya pertenece a otro libro");
         }
 
-        // Modificamos los datos
+        // Contar préstamos activos
+        int prestamosActivos =
+                peticionRepository.contarPrestamosActivosPorLibro(id);
+
+        // No permitir reducir ejemplares por debajo de los préstamos activos
+        if (libro.ejemplares() < prestamosActivos) {
+            throw new ConflictoException(
+                    "No se pueden reducir los ejemplares por debajo de los préstamos activos");
+        }
+
+        // Buscar categoría
+        Categoria categoria = categoriaRepository.findById(libro.categoriaId())
+                .orElseThrow(() ->
+                        new RecursoNoEncontradoException("Categoría no encontrada"));
+
+        // Modificar datos
+        l.setIsbn(libro.isbn());
         l.setTitulo(libro.titulo());
         l.setAutor(libro.autor());
-        l.setIsbn(libro.isbn());
         l.setAnioPublicacion(libro.anioPublicacion());
-        
-        Categoria categoria = categoriaRepository.findById(libro.categoriaId())
-                .orElseThrow(() -> new RecursoNoEncontradoException("Categoría no encontrada"));
-
         l.setCategoria(categoria);
         l.setEjemplares(libro.ejemplares());
 
-        // Recalculamos los ejemplares disponibles
+        // Recalcular disponibles
         l.setDisponibles(libro.ejemplares() - prestamosActivos);
 
         return libroRepository.save(l);
     }
 
+//    @Override
+//    public void eliminar(Long id) {
+//        if(!libroRepository.existsById(id)){
+//            throw new RecursoNoEncontradoException("No existe el libro");
+//        }
+//
+//        int l = (-1);
+//        Libro l1 = null;
+//
+//        for(Libro lE : libroRepository.findAll()){
+//            if(lE != null){
+//                l = lE.getEjemplares();
+//                l1 = lE;
+//            }
+//        }
+//
+//        if(l != (-1)){
+//            Libro finalL = l1;
+//            Optional<Libro> lEx = libroRepository.findAll().stream().filter((libro -> libro.getId() == finalL.getId())).findFirst();
+//            
+//            if(lEx.isPresent()){
+//                l1.setEjemplares(lEx.get().getEjemplares() - 1);
+//            }
+//        }
+//
+//        libroRepository.deleteById(id);
+//    }
+
     @Override
     public void eliminar(Long id) {
-        if(!libroRepository.existsById(id)){
-            throw new RecursoNoEncontradoException("No existe el libro");
+
+        // Buscar libro
+        Libro libro = libroRepository.findById(id)
+                .orElseThrow(() ->
+                        new RecursoNoEncontradoException("No existe el libro"));
+
+        // Comprobar préstamos activos
+        int prestamosActivos =
+                peticionRepository.contarPrestamosActivosPorLibro(id);
+
+        if (prestamosActivos > 0) {
+            throw new ConflictoException(
+                    "No se puede eliminar un libro con préstamos activos");
         }
 
-        int l = (-1);
-        Libro l1 = null;
-
-        for(Libro lE : libroRepository.findAll()){
-            if(lE != null){
-                l = lE.getEjemplares();
-                l1 = lE;
-            }
-        }
-
-        if(l != (-1)){
-            Libro finalL = l1;
-            Optional<Libro> lEx = libroRepository.findAll().stream().filter((libro -> libro.getId() == finalL.getId())).findFirst();
-            
-            if(lEx.isPresent()){
-                l1.setEjemplares(lEx.get().getEjemplares() - 1);
-            }
-        }
-
-        libroRepository.deleteById(id);
+        // Eliminar libro
+        libroRepository.delete(libro);
     }
 
 }

@@ -31,6 +31,10 @@ public record LibroCrearDto(
         @Max(value = 2026, message = "El año no puede ser superior al año actual")
         int anioPublicacion,
 
+        @Min(value = 1, message = "Debe haber al menos un ejemplar")
+        int ejemplares,
+
+
         @NotNull
         Long categoriaId
 

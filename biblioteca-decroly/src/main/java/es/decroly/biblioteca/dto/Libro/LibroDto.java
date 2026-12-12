@@ -1,30 +1,32 @@
 package es.decroly.biblioteca.dto.Libro;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.persistence.Id;
 import jakarta.validation.constraints.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import org.hibernate.validator.constraints.ISBN;
-import org.hibernate.validator.constraints.UniqueElements;
 
-import java.time.LocalDate;
-
-/**
- * DTO (Data Transfer Object) para la creación y modificación de libros.
- * Contiene los datos necesarios para crear o actualizar un libro en el sistema.
- * No incluye el id ni los disponibles: los controla el servicio.
- */
-
-@Schema(description = "Datos para crear o modificar un libro")
 public record LibroDto(
+
         Long id,
+
+        @NotBlank(message = "El ISBN es obligatorio")
+        @Pattern(regexp = "\\d{13}",
+                message = "El ISBN debe tener 13 cifras")
         String isbn,
+
+        @NotBlank(message = "El título es obligatorio")
+        @Size(min = 3)
         String titulo,
+
+        @NotBlank(message = "El autor es obligatorio")
+        @Size(max = 50)
         String autor,
+
+        @Min(1000)
+        @Max(2026)
         int anioPublicacion,
+
+        @Min(value = 1, message = "Debe haber al menos un ejemplar")
         int ejemplares,
-        Long categoriaId){
+
+        @NotNull(message = "La categoría es obligatoria")
+        Long categoriaId
+) {
 }

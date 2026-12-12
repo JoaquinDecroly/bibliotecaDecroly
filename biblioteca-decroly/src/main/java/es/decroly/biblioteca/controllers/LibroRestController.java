@@ -3,6 +3,7 @@ package es.decroly.biblioteca.controllers;
 import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.dto.Libro.LibroCrearDto;
 import es.decroly.biblioteca.dto.Libro.LibroDto;
+import es.decroly.biblioteca.dto.Libro.LibroRespuestaDto;
 import es.decroly.biblioteca.repositories.LibroRepository;
 import es.decroly.biblioteca.services.libro.LibroService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -74,34 +75,59 @@ public class LibroRestController {
      * @return Lista de libros
      */
     //----GET PARA OBTENER TODOS LOS LIBROS (O LOS DE UN AUTOR)-------
-    @Operation(summary = "Listar todos los libros",
-            description = "Con ?autor= filtra por autor (contiene, sin distinguir mayúsculas)")
-    @ApiResponse(responseCode = "200", description = "Mostrando los libros de la colección")
+//    @Operation(summary = "Listar todos los libros",
+//            description = "Con ?autor= filtra por autor (contiene, sin distinguir mayúsculas)")
+//    @ApiResponse(responseCode = "200", description = "Mostrando los libros de la colección")
+//    @GetMapping
+//    public Page<Libro> listarLibros(
+//            @Parameter(description = "Texto que debe contener el autor", example = "king")
+//            @RequestParam(required = false) String autor,
+//            @RequestParam(required = false) String texto,
+//            @RequestParam(required = false) Long categoriaId,
+//            @PageableDefault(size = 10, sort = "titulo" ) Pageable pageable) {
+//
+//        // Filtro por autor
+//        if (autor != null && !autor.isBlank()) {
+//            return libroService.listarLibrosDeAutor(autor, pageable);
+//        }
+//
+//        // Filtro por texto
+//        if (texto != null && !texto.isBlank()) {
+//            return libroService.listarLibrosPorTexto(texto, pageable);
+//        }
+//
+//        // Filtro por categoría
+//        if (categoriaId != null && categoriaId > 0) {
+//            return libroService.listarLibrosPorCategoriaId(categoriaId, pageable);
+//        }
+//
+//        // Sin filtros: listar todos
+//        return libroService.listarTodos(pageable);
+//    }
+
     @GetMapping
-    public Page<Libro> listarLibros(
-            @Parameter(description = "Texto que debe contener el autor", example = "king")
+    public Page<LibroRespuestaDto> listarLibros(
             @RequestParam(required = false) String autor,
             @RequestParam(required = false) String texto,
             @RequestParam(required = false) Long categoriaId,
-            @PageableDefault(size = 10, sort = "titulo" ) Pageable pageable) {
+            @PageableDefault(size = 10, sort = "titulo") Pageable pageable) {
 
-        // Filtro por autor
+        Page<Libro> libros;
+
         if (autor != null && !autor.isBlank()) {
-            return libroService.listarLibrosDeAutor(autor, pageable);
+            libros = libroService.listarLibrosDeAutor(autor, pageable);
+
+        } else if (texto != null && !texto.isBlank()) {
+            libros = libroService.listarLibrosPorTexto(texto, pageable);
+
+        } else if (categoriaId != null) {
+            libros = libroService.listarLibrosPorCategoriaId(categoriaId, pageable);
+
+        } else {
+            libros = libroService.listarTodos(pageable);
         }
 
-        // Filtro por texto
-        if (texto != null && !texto.isBlank()) {
-            return libroService.listarLibrosPorTexto(texto, pageable);
-        }
-
-        // Filtro por categoría
-        if (categoriaId != null && categoriaId > 0) {
-            return libroService.listarLibrosPorCategoriaId(categoriaId, pageable);
-        }
-
-        // Sin filtros: listar todos
-        return libroService.listarTodos(pageable);
+        return libros.map(this::convertirADto);
     }
 
     /**
@@ -117,8 +143,8 @@ public class LibroRestController {
     @ApiResponse(responseCode = "404", description = "Libro no encontrado",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @GetMapping("/{id}")
-    public Libro getLibroById(@Valid @PathVariable Long id) {
-        return libroService.buscarPorId(id);
+    public LibroRespuestaDto getLibroById(@Valid @PathVariable Long id) {
+        return convertirADto(libroService.buscarPorId(id));
     }
 
     /**
@@ -137,8 +163,9 @@ public class LibroRestController {
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Libro add(@Valid @RequestBody LibroCrearDto dto) {
-        return libroService.crear(dto);
+    public LibroRespuestaDto add(@Valid @RequestBody LibroCrearDto dto) {
+        Libro l = libroService.crear(dto);
+        return convertirADto(l);
     }
 
     /**
@@ -159,8 +186,9 @@ public class LibroRestController {
     @ApiResponse(responseCode = "409", description = "Otro libro ya tiene ese ISBN",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PutMapping("/{id}")
-    public Libro modProd(@Valid @PathVariable Long id, @Valid @RequestBody LibroDto dto) {
-        return libroService.modificar(id, dto);
+    public LibroRespuestaDto modProd(@PathVariable Long id, @Valid @RequestBody LibroDto dto) {
+        Libro l = libroService.modificar(id, dto);
+        return convertirADto(l);
     }
 
     /**
@@ -178,5 +206,20 @@ public class LibroRestController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remove(@Valid @PathVariable Long id) {
         libroService.eliminar(id);
+    }
+
+    //-------AUXILIAR---------
+    private LibroRespuestaDto convertirADto(Libro l) {
+
+        return new LibroRespuestaDto(
+                l.getId(),
+                l.getIsbn(),
+                l.getTitulo(),
+                l.getAutor(),
+                l.getAnioPublicacion(),
+                l.getEjemplares(),
+                l.getDisponibles(),
+                l.getCategoria().getId()
+        );
     }
 }

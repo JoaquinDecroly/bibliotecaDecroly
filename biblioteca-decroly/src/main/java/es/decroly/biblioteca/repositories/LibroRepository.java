@@ -18,6 +18,8 @@ public interface LibroRepository extends JpaRepository<Libro, Long> {
 
     boolean existsByIsbn(String isbn);
 
+    boolean existsByIsbnAndIdNot(String isbn, Long id);
+
     List<Libro> findByCategoria_Id(Long categoriaId);
 
     Page<Libro> findByAutorContainingIgnoreCase(
