@@ -1,4 +1,4 @@
-package es.decroly.biblioteca.validators;
+package es.decroly.biblioteca.anotations.devolucionPrevista.validator;
 
 import es.decroly.biblioteca.anotations.devolucionPrevista.FechaDevolucionPrevista;
 import es.decroly.biblioteca.dto.Peticiones.PeticionDto;

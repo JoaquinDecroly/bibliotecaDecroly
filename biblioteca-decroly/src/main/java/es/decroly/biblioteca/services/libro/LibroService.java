@@ -49,8 +49,7 @@ public interface LibroService {
      * @param id Identificador de la categoría
      * @return Lista de libros de la categoría
      */
-    Page<Libro> obtenerLibrosDeCategoria(Long id, Pageable pageable);
-
+    
     /**
      * Lista los libros escritos por un autor específico.
      * La búsqueda no distingue entre mayúsculas y minúsculas.

@@ -77,6 +77,16 @@ public class CategoriaServiceJpa implements CategoriaService{
     }
 
     @Override
+    public Page<Libro> obtenerLibrosDeCategoria(Long id, Pageable pageable) {
+
+        categoriaRepository.findById(id)
+                .orElseThrow(() ->
+                        new RecursoNoEncontradoException("No existe esa categoría"));
+
+        return libroRepository.findAllByCategoriaId(id, pageable);
+    }
+
+    @Override
     public Categoria modificar(Long id, CategoriaCrearDto categoria) {
         Categoria cat = buscarPorId(id);
 

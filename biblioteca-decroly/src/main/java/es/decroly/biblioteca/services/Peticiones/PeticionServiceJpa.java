@@ -224,4 +224,9 @@ public Peticion devolver(Long id) {
 
     return peticionRepository.save(p);
 }
+
+    @Override
+    public Page<Libro> listarActivosPorSocio(String socio, Pageable pageable) {
+        return peticionRepository.librosActivosPorSocio(socio, pageable);
+    }
 }

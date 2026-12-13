@@ -1,6 +1,7 @@
 
 package es.decroly.biblioteca.repositories;
 
+import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.domain.Peticion;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -38,4 +39,20 @@ public interface PeticionRepository extends JpaRepository<Peticion, Long> {
     // Contar préstamos activos de un socio
     int countByNombreSocioIgnoreCaseAndFechaDevolucionIsNull(
             String nombreSocio);
+
+    @Query(
+            value = """
+                SELECT DISTINCT p.libro
+                FROM Peticion p
+                WHERE p.fechaDevolucion IS NULL
+                AND LOWER(p.nombreSocio) LIKE LOWER(CONCAT('%', :texto, '%'))
+                """,
+            countQuery = """
+                SELECT COUNT(DISTINCT p.libro.id)
+                FROM Peticion p
+                WHERE p.fechaDevolucion IS NULL
+                AND LOWER(p.nombreSocio) LIKE LOWER(CONCAT('%', :texto, '%'))
+                """
+    )
+    Page<Libro> librosActivosPorSocio(@Param("texto") String texto, Pageable pageable);
 }

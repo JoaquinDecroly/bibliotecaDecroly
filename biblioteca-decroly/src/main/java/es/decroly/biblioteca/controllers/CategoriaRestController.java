@@ -99,7 +99,7 @@ public class CategoriaRestController {
     public Page<LibroRespuestaDto> listarLibrosCategoria(
             @PathVariable Long id, Pageable pageable) {
 
-        Page<Libro> libros = libroService.obtenerLibrosDeCategoria(id, pageable);
+        Page<Libro> libros = categoriaService.obtenerLibrosDeCategoria(id, pageable);
 
         return libros.map(l -> new LibroRespuestaDto(
                 l.getId(),

@@ -1,6 +1,6 @@
 package es.decroly.biblioteca.anotations.devolucionPrevista;
 
-import es.decroly.biblioteca.validators.FechaDevolucionPrevistaValidator;
+import es.decroly.biblioteca.anotations.devolucionPrevista.validator.FechaDevolucionPrevistaValidator;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 

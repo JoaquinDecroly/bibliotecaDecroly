@@ -1,5 +1,6 @@
 package es.decroly.biblioteca.services.Peticiones;
 
+import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.domain.Peticion;
 import es.decroly.biblioteca.dto.Peticiones.PeticionCrearDto;
 import org.springframework.data.domain.Page;
@@ -22,4 +23,6 @@ public interface PeticionService {
     Peticion crear(PeticionCrearDto datos);
 //    Peticion modificar(Long id, PeticionCrearDto datos);
     Peticion devolver(Long id);
+    
+    Page<Libro> listarActivosPorSocio(String socio, Pageable pageable);
 }

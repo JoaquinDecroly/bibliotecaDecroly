@@ -45,7 +45,7 @@ public class Libro {
     private String autor;
 
     /** Año de publicación del libro */
-    @Column(name = "anio_publicacion")
+    @Column(name = "anio_publicacion", nullable = false)
     @Schema(description = "Año de publicación", example = "1605")
     private Integer anioPublicacion;
 

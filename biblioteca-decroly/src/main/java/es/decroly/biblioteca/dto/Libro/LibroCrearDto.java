@@ -1,5 +1,6 @@
 package es.decroly.biblioteca.dto.Libro;
 
+import es.decroly.biblioteca.anotations.anioActual.AnioActual;
 import jakarta.validation.constraints.*;
 import lombok.Builder;
 import lombok.Data;
@@ -28,7 +29,7 @@ public record LibroCrearDto(
         String autor,
 
         @Min(value = 1000, message = "El año debe ser como mínimo 1000")
-        @Max(value = 2026, message = "El año no puede ser superior al año actual")
+        @AnioActual
         int anioPublicacion,
 
         @Min(value = 1, message = "Debe haber al menos un ejemplar")

@@ -3,11 +3,13 @@ package es.decroly.biblioteca.controllers;
 
 import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.domain.Peticion;
+import es.decroly.biblioteca.dto.Libro.LibroRespuestaDto;
 import es.decroly.biblioteca.dto.Peticiones.PeticionCrearDto;
 import es.decroly.biblioteca.dto.Peticiones.PeticionDto;
 import es.decroly.biblioteca.exceptions.ConflictoException;
 import es.decroly.biblioteca.services.Peticiones.PeticionService;
 import es.decroly.biblioteca.services.libro.LibroService;
+import es.decroly.biblioteca.services.libro.LibroServiceJpa;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -19,6 +21,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -41,6 +44,7 @@ public class PeticionRestContoller {
 
     /** Servicio de peticiones para la lógica de negocio */
     private final PeticionService peticionService;
+    private final LibroServiceJpa libroServiceJpa;
 
 
     // ================== ENDPOINTS PETICIONES ==================
@@ -175,6 +179,27 @@ public class PeticionRestContoller {
         return convertirADto(p);
     }
 
+    /**
+     * Endpoint para consultar los libros de los préstamos activos de un socio.
+     * GET /api/prestamos?socio=Juan
+     *
+     * @param socio Nombre o parte del nombre del socio
+     * @param pageable Datos de paginación
+     * @return Página de libros asociados a préstamos activos del socio
+     */
+    @Operation(summary = "Consultar préstamos activos por socio")
+    @ApiResponse(responseCode = "200", description = "Libros de los préstamos activos del socio")
+    @GetMapping
+    public ResponseEntity<Page<LibroRespuestaDto>> listarActivosPorSocio(
+            @RequestParam String socio,
+            Pageable pageable) {
+
+        Page<Libro> libros = peticionService.listarActivosPorSocio(socio, pageable);
+
+        Page<LibroRespuestaDto> respuesta = libros.map(this::convertirADtoLibro);
+
+        return ResponseEntity.ok(respuesta);
+    }
 
     //-------AUXILIAR-----------
     private PeticionDto convertirADto(Peticion p) {
@@ -186,6 +211,20 @@ public class PeticionRestContoller {
                 p.getFechaPrestamo(),
                 p.getFechaDevolucionPrevista(),
                 p.getFechaDevolucion()
+        );
+    }
+
+    private LibroRespuestaDto convertirADtoLibro(Libro l) {
+
+        return new LibroRespuestaDto(
+                l.getId(),
+                l.getIsbn(),
+                l.getTitulo(),
+                l.getAutor(),
+                l.getAnioPublicacion(),
+                l.getEjemplares(),
+                l.getDisponibles(),
+                l.getCategoria().getId()
         );
     }
 

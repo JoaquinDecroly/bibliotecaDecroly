@@ -8,7 +8,6 @@ import org.hibernate.validator.constraints.UniqueElements;
 
 public record CategoriaCrearDto(
         @NotBlank(message = "El nombre es obligatorio")
-        @NotNull(message = "El nombre no puede ser nulo")
         @Size(max = 50, message = "El nombre debe tener 50 caracteres como máximo")
         @Pattern(regexp = "^[\\p{L}\\p{M}][\\p{L}\\p{M} '-]*$",
                 message = "El nombre solo puede contener letras, espacios, apóstrofes y guiones")

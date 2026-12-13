@@ -62,16 +62,7 @@ public class LibroServiceJpa implements LibroService {
     public Page<Libro> listarLibrosDisponibles(int disponibles, Pageable pageable) {
         return libroRepository.findLibroByDisponiblesGreaterThan(disponibles, pageable);
     }
-
-    @Override
-    public Page<Libro> obtenerLibrosDeCategoria(Long id, Pageable pageable) {
-
-        categoriaRepository.findById(id)
-                .orElseThrow(() ->
-                        new RecursoNoEncontradoException("No existe esa categoría"));
-
-        return libroRepository.findAllByCategoriaId(id, pageable);
-    }
+    
 
     @Override
     public Page<Libro> listarLibrosDeAutor(String autor, Pageable pageable) {

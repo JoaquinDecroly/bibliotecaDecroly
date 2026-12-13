@@ -1,11 +1,9 @@
 package es.decroly.biblioteca.dto.Libro;
 
+import es.decroly.biblioteca.anotations.anioActual.AnioActual;
 import jakarta.validation.constraints.*;
 
 public record LibroDto(
-
-        Long id,
-
         @NotBlank(message = "El ISBN es obligatorio")
         @Pattern(regexp = "\\d{13}",
                 message = "El ISBN debe tener 13 cifras")
@@ -20,7 +18,7 @@ public record LibroDto(
         String autor,
 
         @Min(1000)
-        @Max(2026)
+        @AnioActual
         int anioPublicacion,
 
         @Min(value = 1, message = "Debe haber al menos un ejemplar")

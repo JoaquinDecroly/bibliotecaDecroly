@@ -1,7 +1,9 @@
 package es.decroly.biblioteca.services.categoria;
 
 import es.decroly.biblioteca.domain.Categoria;
+import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.dto.Categoria.CategoriaCrearDto;
+import es.decroly.biblioteca.exceptions.RecursoNoEncontradoException;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -36,7 +38,9 @@ public interface CategoriaService {
      * @return true si existe la categoría, false si no existe
      */
     boolean existePorId(Long id);
-    
+
+
+    Page<Libro> obtenerLibrosDeCategoria(Long id, Pageable pageable);
 
 
     /**
