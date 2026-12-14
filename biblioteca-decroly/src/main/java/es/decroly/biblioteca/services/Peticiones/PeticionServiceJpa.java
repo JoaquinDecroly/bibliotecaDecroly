@@ -33,7 +33,7 @@ public class PeticionServiceJpa implements PeticionService {
 
     @Override
     public PaginaDto<Peticion> listar(Pageable pageable) {
-        return peticionRepository.findAll(pageable);
+        return PaginaDto.desde(peticionRepository.findAll(pageable));
     }
 
     @Override

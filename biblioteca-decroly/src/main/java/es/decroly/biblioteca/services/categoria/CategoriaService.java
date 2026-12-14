@@ -18,7 +18,7 @@ public interface CategoriaService {
      *
      * @return Lista completa de categorías
      */
-    List<Categoria> listarCategorias();
+    PaginaDto<Categoria> listarCategorias(Pageable pageable);
 
     /**
      * Busca una categoría por su identificador.

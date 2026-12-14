@@ -63,8 +63,8 @@ public class CategoriaRestController {
     @Operation(summary = "Listar todas las categorías")
     @ApiResponse(responseCode = "200", description = "Esta es la colección de categorías")
     @GetMapping
-    public List<Categoria> listarCategorias() {
-        return categoriaService.listarCategorias();
+    public PaginaDto<Categoria> listarCategorias(Pageable pageable) {
+        return categoriaService.listarCategorias(pageable);
     }
 
     /**

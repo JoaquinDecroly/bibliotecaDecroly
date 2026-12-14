@@ -21,7 +21,7 @@ public interface LibroService {
      *
      * @return Lista completa de libros
      */
-    List<Libro> listarLibros();
+    PaginaDto<Libro> listarLibros(Pageable pageable);
 
     /**
      * Busca un libro por su identificador.
@@ -65,7 +65,6 @@ public interface LibroService {
     PaginaDto<Libro> listarLibrosPorCategoriaId(Long categoriaId, Pageable pageable);
 
 
-    PaginaDto<Libro> listarTodos(Pageable pageable);
 
     PaginaDto<Peticion> listarLibrosVencidos(Pageable pageable);
 

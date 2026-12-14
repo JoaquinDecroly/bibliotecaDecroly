@@ -134,7 +134,7 @@ public class LibroRestController {
             libros = libroService.listarLibrosPorCategoriaId(categoriaId, pageable);
 
         } else {
-            libros = libroService.listarTodos(pageable);
+            libros = libroService.listarLibros(pageable);
         }
 
         return new PaginaDto<>(

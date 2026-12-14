@@ -21,8 +21,8 @@ public class CategoriaServiceJpa implements CategoriaService{
     private final CategoriaRepository categoriaRepository;
 
     @Override
-    public List<Categoria> listarCategorias() {
-        return categoriaRepository.findAll();
+    public PaginaDto<Categoria> listarCategorias(Pageable pageable) {
+        return PaginaDto.desde(categoriaRepository.findAll(pageable));
     }
 
     @Override

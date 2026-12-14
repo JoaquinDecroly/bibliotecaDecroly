@@ -27,8 +27,8 @@ public class LibroServiceJpa implements LibroService {
     private final PeticionRepository peticionRepository;
 
     @Override
-    public List<Libro> listarLibros() {
-        return libroRepository.findAll();
+    public PaginaDto<Libro> listarLibros(Pageable pageable) {
+        return PaginaDto.desde(libroRepository.findAll(pageable));
     }
 
     @Override
@@ -77,11 +77,6 @@ public class LibroServiceJpa implements LibroService {
     @Override
     public PaginaDto<Libro> listarLibrosPorCategoriaId(Long categoriaId, Pageable pageable) {
         return libroRepository.findAllByCategoriaId(categoriaId, pageable);
-    }
-
-    @Override
-    public PaginaDto<Libro> listarTodos(Pageable pageable) {
-        return libroRepository.findAll(pageable);
     }
 
     @Override
