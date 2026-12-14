@@ -4,6 +4,7 @@ package es.decroly.biblioteca.controllers;
 import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.domain.Peticion;
 import es.decroly.biblioteca.dto.Libro.LibroRespuestaDto;
+import es.decroly.biblioteca.dto.Paginado.PaginaDto;
 import es.decroly.biblioteca.dto.Peticiones.PeticionCrearDto;
 import es.decroly.biblioteca.dto.Peticiones.PeticionDto;
 import es.decroly.biblioteca.exceptions.ConflictoException;
@@ -64,11 +65,11 @@ public class PeticionRestContoller {
     @Operation(summary = "Listar todos los préstamos")
     @ApiResponse(responseCode = "200", description = "Colección de préstamos")
     @GetMapping
-    public Page<PeticionDto> listarPeticiones(
+    public PaginaDto<PeticionDto> listarPeticiones(
             @RequestParam(required = false) Boolean activos,
             Pageable pageable) {
 
-        Page<Peticion> peticiones;
+        PaginaDto<Peticion> peticiones;
 
         if (Boolean.TRUE.equals(activos)) {
             peticiones = peticionService.listarActivos(pageable);
@@ -76,7 +77,13 @@ public class PeticionRestContoller {
             peticiones = peticionService.listar(pageable);
         }
 
-        return peticiones.map(this::convertirADto);
+        return new PaginaDto<>(
+                peticiones.contenido().stream().map(this::convertirADto).toList(),
+                peticiones.pagina(),
+                peticiones.tamano(),
+                peticiones.totalElementos(),
+                peticiones.totalPaginas()
+        );
     }
 
 
@@ -91,12 +98,18 @@ public class PeticionRestContoller {
     @Operation(summary = "Listar préstamos vencidos")
     @ApiResponse(responseCode = "200", description = "Colección de préstamos vencidos")
     @GetMapping("/vencidos")
-    public Page<PeticionDto> listarVencidos(Pageable pageable) {
+    public PaginaDto<PeticionDto> listarVencidos(Pageable pageable) {
 
-        Page<Peticion> peticiones =
+        PaginaDto<Peticion> peticiones =
                 peticionService.listarVencidos(LocalDate.now(), pageable);
 
-        return peticiones.map(this::convertirADto);
+        return new PaginaDto<>(
+                peticiones.contenido().stream().map(this::convertirADto).toList(),
+                peticiones.pagina(),
+                peticiones.tamano(),
+                peticiones.totalElementos(),
+                peticiones.totalPaginas()
+        );
     }
 
 
@@ -190,13 +203,20 @@ public class PeticionRestContoller {
     @Operation(summary = "Consultar préstamos activos por socio")
     @ApiResponse(responseCode = "200", description = "Libros de los préstamos activos del socio")
     @GetMapping
-    public ResponseEntity<Page<LibroRespuestaDto>> listarActivosPorSocio(
+    public ResponseEntity<PaginaDto<LibroRespuestaDto>> listarActivosPorSocio(
             @RequestParam String socio,
             Pageable pageable) {
 
-        Page<Libro> libros = peticionService.listarActivosPorSocio(socio, pageable);
+        PaginaDto<Libro> libros = peticionService.listarActivosPorSocio(socio, pageable);
 
-        Page<LibroRespuestaDto> respuesta = libros.map(this::convertirADtoLibro);
+        PaginaDto<LibroRespuestaDto> respuesta =
+            new PaginaDto<>(
+                    libros.contenido().stream().map(this::convertirADtoLibro).toList(),
+                    libros.pagina(),
+                    libros.tamano(),
+                    libros.totalElementos(),
+                    libros.totalPaginas()
+        );
 
         return ResponseEntity.ok(respuesta);
     }

@@ -5,6 +5,7 @@ import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.dto.Categoria.CategoriaCrearDto;
 import es.decroly.biblioteca.dto.Categoria.CategoriaDto;
 import es.decroly.biblioteca.dto.Libro.LibroRespuestaDto;
+import es.decroly.biblioteca.dto.Paginado.PaginaDto;
 import es.decroly.biblioteca.services.categoria.CategoriaService;
 import es.decroly.biblioteca.services.libro.LibroService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -96,21 +97,18 @@ public class CategoriaRestController {
     @ApiResponse(responseCode = "404", description = "Categoría no encontrada",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @GetMapping("/{id}/libros")
-    public Page<LibroRespuestaDto> listarLibrosCategoria(
+    public PaginaDto<LibroRespuestaDto> listarLibrosCategoria(
             @PathVariable Long id, Pageable pageable) {
 
-        Page<Libro> libros = categoriaService.obtenerLibrosDeCategoria(id, pageable);
+        PaginaDto<Libro> libros = categoriaService.obtenerLibrosDeCategoria(id, pageable);
 
-        return libros.map(l -> new LibroRespuestaDto(
-                l.getId(),
-                l.getIsbn(),
-                l.getTitulo(),
-                l.getAutor(),
-                l.getAnioPublicacion(),
-                l.getEjemplares(),
-                l.getDisponibles(),
-                l.getCategoria().getId()
-        ));
+        return new PaginaDto<>(
+                libros.contenido().stream().map(this::convertirADto).toList(),
+                libros.pagina(),
+                libros.tamano(),
+                libros.totalElementos(),
+                libros.totalPaginas()
+        );
     }
 
     /**
@@ -176,29 +174,29 @@ public class CategoriaRestController {
     
     //--------------------EXTRA----------------------------
         //-------TRASLADO DE CATEGORIAS-------
-    @Operation(summary = "Trasladar uno o todos los libros de una categoría a otra")
-    @ApiResponse(responseCode = "200", description = "Libros trasladados correctamente")
-    @ApiResponse(responseCode = "400", description = "Petición incorrecta",
-            content = @Content(mediaType = "application/problem+json",
-                    schema = @Schema(implementation = ProblemDetail.class)))
-    @ApiResponse(responseCode = "404", description = "Categoría o libro no encontrado",
-            content = @Content(mediaType = "application/problem+json",
-                    schema = @Schema(implementation = ProblemDetail.class)))
-    @PutMapping("/trasladar")
-    public int trasladar(
-            @RequestParam Long origen,
-            @RequestParam Long destino,
-            @RequestParam(defaultValue = "false") boolean todos,
-            @RequestParam(required = false) Long idLibro) {
-
-        return categoriaService.trasladar(origen, destino, todos, idLibro);
-    }
+//    @Operation(summary = "Trasladar uno o todos los libros de una categoría a otra")
+//    @ApiResponse(responseCode = "200", description = "Libros trasladados correctamente")
+//    @ApiResponse(responseCode = "400", description = "Petición incorrecta",
+//            content = @Content(mediaType = "application/problem+json",
+//                    schema = @Schema(implementation = ProblemDetail.class)))
+//    @ApiResponse(responseCode = "404", description = "Categoría o libro no encontrado",
+//            content = @Content(mediaType = "application/problem+json",
+//                    schema = @Schema(implementation = ProblemDetail.class)))
+//    @PutMapping("/trasladar")
+//    public int trasladar(
+//            @RequestParam Long origen,
+//            @RequestParam Long destino,
+//            @RequestParam(defaultValue = "false") boolean todos,
+//            @RequestParam(required = false) Long idLibro) {
+//
+//        return categoriaService.trasladar(origen, destino, todos, idLibro);
+//    }
 
     //--------BUSCAR CATEGORIA POR NOMBRE O DESCRIPCIÓN-------
     @Operation(summary = "Buscar categorías por nombre o descripción")
     @ApiResponse(responseCode = "200", description = "Categorías encontradas")
     @GetMapping("/buscar")
-    public Page<Categoria> buscarNombreODescripcion(
+    public PaginaDto<Categoria> buscarNombreODescripcion(
             @RequestParam String texto, Pageable pageable) {
         return categoriaService.buscarNombreODescripcion(texto, pageable);
     }

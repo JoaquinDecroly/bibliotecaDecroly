@@ -4,6 +4,7 @@ import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.dto.Libro.LibroCrearDto;
 import es.decroly.biblioteca.dto.Libro.LibroDto;
 import es.decroly.biblioteca.dto.Libro.LibroRespuestaDto;
+import es.decroly.biblioteca.dto.Paginado.PaginaDto;
 import es.decroly.biblioteca.repositories.LibroRepository;
 import es.decroly.biblioteca.services.libro.LibroService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -61,11 +62,17 @@ public class LibroRestController {
     @Operation(summary = "Listar libros disponibles")
     @ApiResponse(responseCode = "200", description = "Libros con algún ejemplar disponible")
     @GetMapping("/disponibles")
-    public Page<LibroRespuestaDto> listarLibrosDisponibles(Pageable pageable) {
+    public PaginaDto<LibroRespuestaDto> listarLibrosDisponibles(Pageable pageable) {
 
-        Page<Libro> libros = libroService.listarLibrosDisponibles(0, pageable);
+        PaginaDto<Libro> libros = libroService.listarLibrosDisponibles(0, pageable);
 
-        return libros.map(this::convertirADto);
+        return new PaginaDto<>(
+                libros.contenido().stream().map(this::convertirADto).toList(),
+                libros.pagina(),
+                libros.tamano(),
+                libros.totalElementos(),
+                libros.totalPaginas()
+        );
     }
 
     /**
@@ -109,13 +116,13 @@ public class LibroRestController {
 //    }
 
     @GetMapping
-    public Page<LibroRespuestaDto> listarLibros(
+    public PaginaDto<LibroRespuestaDto> listarLibros(
             @RequestParam(required = false) String autor,
             @RequestParam(required = false) String texto,
             @RequestParam(required = false) Long categoriaId,
-            @PageableDefault(size = 10, sort = "titulo") Pageable pageable) {
+            Pageable pageable) {
 
-        Page<Libro> libros;
+        PaginaDto<Libro> libros;
 
         if (autor != null && !autor.isBlank()) {
             libros = libroService.listarLibrosDeAutor(autor, pageable);
@@ -130,7 +137,13 @@ public class LibroRestController {
             libros = libroService.listarTodos(pageable);
         }
 
-        return libros.map(this::convertirADto);
+        return new PaginaDto<>(
+                libros.contenido().stream().map(this::convertirADto).toList(),
+                libros.pagina(),
+                libros.tamano(),
+                libros.totalElementos(),
+                libros.totalPaginas()
+        );
     }
 
     /**

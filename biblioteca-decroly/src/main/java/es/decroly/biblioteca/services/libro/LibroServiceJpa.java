@@ -13,7 +13,6 @@ import es.decroly.biblioteca.repositories.LibroRepository;
 import es.decroly.biblioteca.repositories.PeticionRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -28,7 +27,7 @@ public class LibroServiceJpa implements LibroService {
     private final PeticionRepository peticionRepository;
 
     @Override
-    public PaginaDto<Libro> listarLibros() {
+    public List<Libro> listarLibros() {
         return libroRepository.findAll();
     }
 

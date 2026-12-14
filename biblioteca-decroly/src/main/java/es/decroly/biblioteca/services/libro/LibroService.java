@@ -6,7 +6,6 @@ import es.decroly.biblioteca.dto.Libro.LibroCrearDto;
 import es.decroly.biblioteca.dto.Libro.LibroDto;
 import es.decroly.biblioteca.dto.Paginado.PaginaDto;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.util.List;
@@ -22,7 +21,7 @@ public interface LibroService {
      *
      * @return Lista completa de libros
      */
-    PaginaDto<Libro> listarLibros();
+    List<Libro> listarLibros();
 
     /**
      * Busca un libro por su identificador.
