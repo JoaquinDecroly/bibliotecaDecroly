@@ -4,6 +4,7 @@ import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.domain.Peticion;
 import es.decroly.biblioteca.dto.Libro.LibroCrearDto;
 import es.decroly.biblioteca.dto.Libro.LibroDto;
+import es.decroly.biblioteca.dto.Paginado.PaginaDto;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,7 +22,7 @@ public interface LibroService {
      *
      * @return Lista completa de libros
      */
-    List<Libro> listarLibros();
+    PaginaDto<Libro> listarLibros();
 
     /**
      * Busca un libro por su identificador.
@@ -41,7 +42,7 @@ public interface LibroService {
      * @return Lista de libros disponibles
      */
 
-    Page<Libro> listarLibrosDisponibles(int disponibles, Pageable pageable);
+    PaginaDto<Libro> listarLibrosDisponibles(int disponibles, Pageable pageable);
 
     /**
      * Obtiene los libros que pertenecen a una categoría específica.
@@ -58,16 +59,16 @@ public interface LibroService {
      * @param pageable
      * @return Lista de libros del autor
      */
-    Page<Libro> listarLibrosDeAutor(String autor, Pageable pageable);
+    PaginaDto<Libro> listarLibrosDeAutor(String autor, Pageable pageable);
 
-    Page<Libro> listarLibrosPorTexto(String texto, Pageable pageable);
+    PaginaDto<Libro> listarLibrosPorTexto(String texto, Pageable pageable);
 
-    Page<Libro> listarLibrosPorCategoriaId(Long categoriaId, Pageable pageable);
+    PaginaDto<Libro> listarLibrosPorCategoriaId(Long categoriaId, Pageable pageable);
 
 
-    Page<Libro> listarTodos(Pageable pageable);
+    PaginaDto<Libro> listarTodos(Pageable pageable);
 
-    Page<Peticion> listarLibrosVencidos(Pageable pageable);
+    PaginaDto<Peticion> listarLibrosVencidos(Pageable pageable);
 
     /**
      * Crea un nuevo libro en el sistema.
@@ -101,6 +102,6 @@ public interface LibroService {
 
     boolean existeISBN(String isbn, Long id);
 
-    Page<Libro> buscarTextoCoincidenteAutorOtitulo(String texto, Pageable pageable);
+    PaginaDto<Libro> buscarTextoCoincidenteAutorOtitulo(String texto, Pageable pageable);
     
 }

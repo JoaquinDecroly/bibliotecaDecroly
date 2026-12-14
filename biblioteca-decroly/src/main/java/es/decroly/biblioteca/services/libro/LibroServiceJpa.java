@@ -5,6 +5,7 @@ import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.domain.Peticion;
 import es.decroly.biblioteca.dto.Libro.LibroCrearDto;
 import es.decroly.biblioteca.dto.Libro.LibroDto;
+import es.decroly.biblioteca.dto.Paginado.PaginaDto;
 import es.decroly.biblioteca.exceptions.ConflictoException;
 import es.decroly.biblioteca.exceptions.RecursoNoEncontradoException;
 import es.decroly.biblioteca.repositories.CategoriaRepository;
@@ -27,7 +28,7 @@ public class LibroServiceJpa implements LibroService {
     private final PeticionRepository peticionRepository;
 
     @Override
-    public List<Libro> listarLibros() {
+    public PaginaDto<Libro> listarLibros() {
         return libroRepository.findAll();
     }
 
@@ -49,7 +50,7 @@ public class LibroServiceJpa implements LibroService {
     }
 
     @Override
-    public Page<Libro> buscarTextoCoincidenteAutorOtitulo(String texto, Pageable pageable){
+    public PaginaDto<Libro> buscarTextoCoincidenteAutorOtitulo(String texto, Pageable pageable){
         return libroRepository.findByTextoContainingIgnoreCase(texto, pageable);
     }
 
@@ -59,33 +60,33 @@ public class LibroServiceJpa implements LibroService {
     }
 
     @Override
-    public Page<Libro> listarLibrosDisponibles(int disponibles, Pageable pageable) {
+    public PaginaDto<Libro> listarLibrosDisponibles(int disponibles, Pageable pageable) {
         return libroRepository.findLibroByDisponiblesGreaterThan(disponibles, pageable);
     }
     
 
     @Override
-    public Page<Libro> listarLibrosDeAutor(String autor, Pageable pageable) {
+    public PaginaDto<Libro> listarLibrosDeAutor(String autor, Pageable pageable) {
         return libroRepository.findByAutorContainingIgnoreCase(autor, pageable);
     }
 
     @Override
-    public Page<Libro> listarLibrosPorTexto(String texto, Pageable pageable) {
+    public PaginaDto<Libro> listarLibrosPorTexto(String texto, Pageable pageable) {
         return libroRepository.findByTextoContainingIgnoreCase(texto, pageable);
     }
 
     @Override
-    public Page<Libro> listarLibrosPorCategoriaId(Long categoriaId, Pageable pageable) {
+    public PaginaDto<Libro> listarLibrosPorCategoriaId(Long categoriaId, Pageable pageable) {
         return libroRepository.findAllByCategoriaId(categoriaId, pageable);
     }
 
     @Override
-    public Page<Libro> listarTodos(Pageable pageable) {
+    public PaginaDto<Libro> listarTodos(Pageable pageable) {
         return libroRepository.findAll(pageable);
     }
 
     @Override
-    public Page<Peticion> listarLibrosVencidos(Pageable pageable) {
+    public PaginaDto<Peticion> listarLibrosVencidos(Pageable pageable) {
         return peticionRepository.findPeticionesVencidas(LocalDate.now(), pageable);
     }
 

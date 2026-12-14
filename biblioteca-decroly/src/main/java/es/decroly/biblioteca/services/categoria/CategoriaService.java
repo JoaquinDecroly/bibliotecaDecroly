@@ -3,9 +3,7 @@ package es.decroly.biblioteca.services.categoria;
 import es.decroly.biblioteca.domain.Categoria;
 import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.dto.Categoria.CategoriaCrearDto;
-import es.decroly.biblioteca.exceptions.RecursoNoEncontradoException;
-import jakarta.transaction.Transactional;
-import org.springframework.data.domain.Page;
+import es.decroly.biblioteca.dto.Paginado.PaginaDto;
 import org.springframework.data.domain.Pageable;
 
 import java.util.List;
@@ -40,7 +38,7 @@ public interface CategoriaService {
     boolean existePorId(Long id);
 
 
-    Page<Libro> obtenerLibrosDeCategoria(Long id, Pageable pageable);
+    PaginaDto<Libro> obtenerLibrosDeCategoria(Long id, Pageable pageable);
 
 
     /**
@@ -71,8 +69,8 @@ public interface CategoriaService {
      */
     void eliminar(Long id);
 
-    Page<Categoria> buscarNombreODescripcion(String texto, Pageable pageable);
+    PaginaDto<Categoria> buscarNombreODescripcion(String texto, Pageable pageable);
 
-    @Transactional
-    int trasladar(Long origen, Long destino, boolean todos, Long idLibro);
+//    @Transactional
+//    int trasladar(Long origen, Long destino, boolean todos, Long idLibro);
 }

@@ -3,6 +3,7 @@ package es.decroly.biblioteca.repositories;
 
 import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.domain.Peticion;
+import es.decroly.biblioteca.dto.Paginado.PaginaDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -14,7 +15,7 @@ import java.time.LocalDate;
 public interface PeticionRepository extends JpaRepository<Peticion, Long> {
 
     // Préstamos activos
-    Page<Peticion> findByFechaDevolucionIsNull(Pageable pageable);
+    PaginaDto<Peticion> findByFechaDevolucionIsNull(Pageable pageable);
 
     // Préstamos vencidos
     @Query("""
@@ -23,7 +24,7 @@ public interface PeticionRepository extends JpaRepository<Peticion, Long> {
         WHERE p.fechaDevolucion IS NULL
         AND p.fechaDevolucionPrevista < :fecha
     """)
-    Page<Peticion> findPeticionesVencidas(
+    PaginaDto<Peticion> findPeticionesVencidas(
             @Param("fecha") LocalDate fecha, Pageable pageable);
 
     // Contar préstamos activos de un libro
@@ -54,5 +55,5 @@ public interface PeticionRepository extends JpaRepository<Peticion, Long> {
                 AND LOWER(p.nombreSocio) LIKE LOWER(CONCAT('%', :texto, '%'))
                 """
     )
-    Page<Libro> librosActivosPorSocio(@Param("texto") String texto, Pageable pageable);
+    PaginaDto<Libro> librosActivosPorSocio(@Param("texto") String texto, Pageable pageable);
 }

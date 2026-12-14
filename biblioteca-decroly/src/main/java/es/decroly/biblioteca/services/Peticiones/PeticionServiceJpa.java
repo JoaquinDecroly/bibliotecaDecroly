@@ -3,6 +3,7 @@ package es.decroly.biblioteca.services.Peticiones;
 import es.decroly.biblioteca.config.BibliotecaProperties;
 import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.domain.Peticion;
+import es.decroly.biblioteca.dto.Paginado.PaginaDto;
 import es.decroly.biblioteca.dto.Peticiones.PeticionCrearDto;
 import es.decroly.biblioteca.exceptions.ConflictoException;
 import es.decroly.biblioteca.exceptions.RecursoNoEncontradoException;
@@ -31,17 +32,17 @@ public class PeticionServiceJpa implements PeticionService {
     private final LibroRepository libroRepository;
 
     @Override
-    public Page<Peticion> listar(Pageable pageable) {
+    public PaginaDto<Peticion> listar(Pageable pageable) {
         return peticionRepository.findAll(pageable);
     }
 
     @Override
-    public Page<Peticion> listarActivos(Pageable pageable) {
+    public PaginaDto<Peticion> listarActivos(Pageable pageable) {
         return peticionRepository.findByFechaDevolucionIsNull(pageable);
     }
 
     @Override
-    public Page<Peticion> listarVencidos(LocalDate now, Pageable pageable) {
+    public PaginaDto<Peticion> listarVencidos(LocalDate now, Pageable pageable) {
         return peticionRepository.findPeticionesVencidas(now, pageable);
     }
 
@@ -226,7 +227,7 @@ public Peticion devolver(Long id) {
 }
 
     @Override
-    public Page<Libro> listarActivosPorSocio(String socio, Pageable pageable) {
+    public PaginaDto<Libro> listarActivosPorSocio(String socio, Pageable pageable) {
         return peticionRepository.librosActivosPorSocio(socio, pageable);
     }
 }
