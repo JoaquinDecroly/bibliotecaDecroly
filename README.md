@@ -1,48 +1,101 @@
 # Biblioteca Decroly
 
-API REST desarrollada con Spring Boot para gestionar el catálogo y los préstamos de una biblioteca. Permite administrar libros y categorías, consultar disponibilidad y registrar préstamos y devoluciones.
+API REST desarrollada con Spring Boot para gestionar los libros, las categorías y los préstamos de una biblioteca.
 
-La aplicación está construida con **Java 25**, **Spring Data JPA** y **MySQL**. Incluye validación de datos y documentación interactiva de la API con **OpenAPI/Swagger**.
+Permite consultar y administrar el catálogo, comprobar la disponibilidad de los ejemplares, registrar préstamos y controlar las devoluciones.
+
+## Tecnologías
+
+- Java JDK 25
+- Spring Boot
+- Spring Web MVC
+- Spring Data JPA
+- MySQL
+- Jakarta Validation
+- SpringDoc OpenAPI / Swagger
+- Maven Wrapper
 
 ## Requisitos
 
-- JDK 25.
-- MySQL en ejecución, con una base de datos llamada `biblioteca`.
-- Maven (opcional): el proyecto incluye Maven Wrapper.
+- Tener instalado Java JDK 25.
+- Tener MySQL instalado y en ejecución.
+- Tener creada una base de datos denominada `biblioteca`.
+- Tener un cliente HTTP, como Postman, Insomnia o `curl`, para probar la API.
 
-La conexión a MySQL se configura en `src/main/resources/application.properties`. Ajusta allí la URL, el usuario y la contraseña según tu entorno. Al iniciar, la aplicación crea las tablas mediante JPA y carga datos de ejemplo si la base de datos está vacía.
+## Configuración
 
-## Ejecutar
+La conexión a MySQL se configura en:
 
-Desde la carpeta `biblioteca-decroly`:
+```text
+src/main/resources/application.properties
+```
 
-**Windows**
+Antes de iniciar la aplicación, configura la URL y las credenciales de acceso a la base de datos.
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/biblioteca
+spring.datasource.username=TU_USUARIO
+spring.datasource.password=TU_CONTRASEÑA
+```
+
+Por defecto, el proyecto está configurado para crear o actualizar las tablas con Hibernate:
+
+```properties
+spring.jpa.hibernate.ddl-auto=update
+```
+
+Además, se pueden configurar el máximo de préstamos por socio y la duración de cada préstamo:
+
+```properties
+biblioteca.dias-prestamo=15
+biblioteca.max-prestamos=3
+```
+
+## Arranque
+
+Desde la carpeta `biblioteca-decroly`, inicia la aplicación con el Maven Wrapper.
+
+### Windows
 
 ```bat
 .\mvnw.cmd spring-boot:run
 ```
 
-**Linux / macOS**
+### Linux / macOS
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-La API queda disponible en `http://localhost:8080`.
+También puede iniciarse desde el IDE ejecutando la clase `BibliotecaDecrolyApplication`.
 
-## Documentación
+La API estará disponible en:
 
-Con la aplicación en ejecución, la documentación interactiva está en [Swagger UI](http://localhost:8080/swagger-ui/index.html) y el documento OpenAPI en `http://localhost:8080/v3/api-docs`.
-
-Los recursos principales son:
-
-- `/api/libros`: gestión y búsqueda de libros.
-- `/api/categorias`: gestión y búsqueda de categorías.
-- `/api/prestamos`: registro y consulta de préstamos y devoluciones.
-- `/api/biblioteca/info`: información general y configuración de la biblioteca.
-
-## Pruebas
-
-```bash
-./mvnw test
+```text
+http://localhost:8080
 ```
+
+## Documentación de la API
+
+Swagger UI permite consultar y probar los endpoints desde el navegador:
+
+```text
+http://localhost:8080/swagger-ui/index.html
+```
+
+El documento OpenAPI está disponible en:
+
+```text
+http://localhost:8080/v3/api-docs
+```
+
+## Recursos principales
+
+| Recurso | Ruta base |
+|---|---|
+| Libros | `/api/libros` |
+| Categorías | `/api/categorias` |
+| Préstamos | `/api/prestamos` |
+| Información de la biblioteca | `/api/biblioteca` |
+
+La API devuelve las respuestas en formato JSON y utiliza códigos HTTP para indicar el resultado de cada operación. Los errores se devuelven como respuestas `ProblemDetail`.
