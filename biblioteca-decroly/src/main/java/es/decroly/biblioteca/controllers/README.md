@@ -10,9 +10,10 @@ Petición HTTP → RestController → Service (interfaz) → devuelve JSON
 |---|---|---|
 | `LibroRestController` | `/api/libros` | `LibroService` |
 | `CategoriaRestController` | `/api/categorias` | `CategoriaService`, `LibroService` |
+| `PeticionRestContoller` | `/api/peticiones` | `PeticionService`, `LibroService` |
 | `BibliotecaRestController` | `/api/biblioteca` | `BibliotecaService` |
 
-Los servicios se reciben por el **constructor** (inyección de dependencias), que genera Lombok con `@RequiredArgsConstructor` a partir de los atributos `final`: Spring busca la clase con `@Service` que implementa la interfaz (`LibroServiceMemoria` / `CategoriaServiceMemoria`) y la pasa.
+Los servicios se reciben por el **constructor** (inyección de dependencias), que genera Lombok con `@RequiredArgsConstructor` a partir de los atributos `final`: Spring busca la clase con `@Service` que implementa la interfaz (`LibroServiceJpa` / `CategoriaServiceJpa` / `PeticionServiceJpa`) y la pasa.
 
 ## 📖 LibroRestController
 
@@ -40,6 +41,20 @@ Los servicios se reciben por el **constructor** (inyección de dependencias), qu
 
 > En `/{id}/libros` es el **servicio** el que comprueba que la categoría existe: si no existe, lanza un **404**.
 
+## 📋 PeticionRestContoller
+
+| Método | Ruta | Método Java | Llama a | Respuestas |
+|---|---|---|---|---|
+| `GET` | `/api/peticiones` | `listar(pageable)` | `listar(pageable)` | 200 |
+| `GET` | `/api/peticiones/activos` | `listarActivos(pageable)` | `listarActivos(pageable)` | 200 |
+| `GET` | `/api/peticiones/vencidos` | `listarVencidos(pageable)` | `listarVencidos(now, pageable)` | 200 |
+| `GET` | `/api/peticiones/{id}` | `buscarPorId(id)` | `buscarPorId(id)` | 200 · 404 |
+| `POST` | `/api/peticiones` | `crear(dto)` | `crear(datos)` | 201 · 400 · 409 |
+| `PUT` | `/api/peticiones/{id}/devolver` | `devolver(id)` | `devolver(id)` | 200 · 404 |
+| `GET` | `/api/peticiones/activos/socio?socio=` | `listarActivosPorSocio(socio, pageable)` | `listarActivosPorSocio(socio, pageable)` | 200 |
+
+> Al crear un préstamo, el servicio verifica que el libro tenga ejemplares disponibles y que el socio no exceda el máximo de préstamos configurados.
+
 ## 🏛️ BibliotecaRestController
 
 | Método | Ruta | Método Java | Llama a | Respuestas |
@@ -61,5 +76,26 @@ Los servicios se reciben por el **constructor** (inyección de dependencias), qu
 // @Operation       -> Descripción del endpoint en Swagger
 // @ApiResponse     -> Respuestas posibles en Swagger
 ```
+
+## 📄 Paginación
+
+Los endpoints que devuelven listas paginadas usan el parámetro `Pageable` y devuelven un `PaginaDto<T>`:
+
+```
+GET /api/libros?page=0&size=10&sort=titulo,asc
+```
+
+| Parámetro | Descripción |
+|---|---|
+| `page` | Número de página (0-indexed) |
+| `size` | Tamaño de página (elementos por página) |
+| `sort` | Ordenación (campo,dirección) |
+
+El `PaginaDto<T>` contiene:
+- `contenido`: lista de elementos de la página
+- `pagina`: número de página actual
+- `tamano`: tamaño de página
+- `totalElementos`: total de elementos
+- `totalPaginas`: total de páginas
 
 📄 Documentación completa en el [README principal](../../../../../../../README.md)

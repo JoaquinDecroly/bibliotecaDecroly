@@ -1,7 +1,7 @@
 # 📚 Biblioteca Decroly · API REST
 
-API REST hecha con **Spring Boot** para gestionar los **libros** y las **categorías** de una biblioteca.
-Los datos viven **en memoria** (o se pueden cargar desde un **fichero JSON**) y la API está documentada con **Swagger (OpenAPI)**.
+API REST hecha con **Spring Boot** y **Spring Data JPA** para gestionar los **libros**, **categorías** y **préstamos** de una biblioteca.
+Los datos se persisten en **base de datos** y la API está documentada con **Swagger (OpenAPI)**.
 
 ---
 
@@ -11,23 +11,21 @@ Los datos viven **en memoria** (o se pueden cargar desde un **fichero JSON**) y 
 flowchart LR
    A["Cliente / Swagger"] -->|"Petición HTTP"| B["RestController"]
    B -->|"Llama a"| C["Service (interfaz)"]
-   C -->|"Implementado en"| D["ServiceBase (lógica)"]
-   D -->|"Hereda"| F["ServiceMemoria (@Service, activo)"]
-   D -->|"Hereda"| E["ServiceJSON (sin activar)"]
+   C -->|"Implementado en"| D["ServiceJPA (lógica)"]
+   D -->|"Usa"| E["JpaRepository"]
+   E -->|"Accede a"| F["Base de Datos"]
    D -. "Error" .-> G["GlobalErrorHandler"]
-   G -. "400 / 404 / 409 en JSON" .-> A
+   G -. "400 / 404 / 409 / 503 en JSON" .-> A
 ```
 
 1. **El cliente** hace una petición HTTP (GET, POST, PUT, DELETE).
-2. **El `RestController`** recibe la petición y llama al método del servicio que toca.
+2. **El `RestController`** recibe la petición, valida los DTOs y llama al método del servicio.
 3. **El `Service` (interfaz)** declara qué métodos existen: listar, buscar, crear, modificar y eliminar.
-4. **El `ServiceBase`** desarrolla esos métodos. Ahí está toda la lógica: trabaja sobre una lista y valida los datos.
-5. **El `ServiceMemoria` y el `ServiceJSON`** heredan del `ServiceBase` y solo se encargan de **rellenar esa lista**:
-   - `ServiceMemoria`: crea los libros y las categorías directamente en el código. **Es el que se usa**, porque lleva `@Service` y Spring lo inyecta en los controllers.
-   - `ServiceJSON`: lee `libros.json` / `categorias.json` desde `resources`. Ahora mismo **no está activo**: no lleva `@Service` y los `.json` no existen todavía.
-6. **Si algo falla**, el servicio lanza una excepción (`NotFoundException`, `BadRequestException` o `ConflictoException`) y el **`GlobalErrorHandler`** la convierte en una respuesta JSON con su código HTTP.
+4. **El `ServiceJPA`** desarrolla esos métodos usando los repositorios JPA para acceder a la base de datos.
+5. **Los `JpaRepository`** proporcionan métodos CRUD automáticos y consultas personalizadas.
+6. **Si algo falla**, el servicio lanza una excepción (`RecursoNoEncontradoException`, `PeticionIncorrectaException`, `ConflictoException`) y el **`GlobalErrorHandler`** la convierte en una respuesta JSON con su código HTTP.
 
-> El controller no sabe de dónde vienen los datos: solo habla con la interfaz `Service`. Así se puede cambiar de memoria a JSON sin tocar los controllers.
+> Los endpoints paginados devuelven `Page<T>` del repositorio, que se convierten a `PaginaDto<T>` en el controller para un formato más simple al cliente.
 
 ---
 
@@ -40,16 +38,18 @@ biblioteca-decroly/
     ├── main/
     │   ├── java/es/decroly/biblioteca/
     │   │   ├── BibliotecaDecrolyApplication.java  → Arranque de la app
-    │   │   ├── config/       → Propiedades y configuración de Swagger
+    │   │   ├── anotations/   → Anotaciones personalizadas de validación
+    │   │   ├── config/       → Configuración (Swagger, CORS, carga de datos)
     │   │   ├── controllers/  → Endpoints REST
-    │   │   ├── domain/       → Entidades (Libro, Categoria)
-    │   │   ├── dto/          → Datos que llegan en el body
-    │   │   ├── exceptions/   → Excepciones y manejador global de errores
-    │   │   └── services/     → Lógica de negocio
+    │   │   ├── domain/       → Entidades JPA (Libro, Categoria, Peticion)
+    │   │   ├── dto/          → DTOs de entrada/salida y PaginaDto
+    │   │   ├── exceptions/   → Excepciones y GlobalErrorHandler
+    │   │   ├── repositories/ → Repositorios JPA
+    │   │   └── services/     → Lógica de negocio (interfaces + implementaciones JPA)
     │   └── resources/
     │       └── application.properties
     └── test/
-        └── java/es/decroly/biblioteca/  → Tests de los servicios
+        └── java/es/decroly/biblioteca/  → Tests
 ├── docs/      → openapi.json (exportado de /v3/api-docs)
 └── postman/   → Colección de Postman exportada (.json)
 ```
@@ -64,20 +64,25 @@ Cada carpeta tiene su propio `README.md` con el detalle de sus clases.
 |---|---|
 | `BibliotecaDecrolyApplication` | Clase `main` que arranca Spring Boot |
 | `BibliotecaProperties` | Lee las propiedades `biblioteca.*` de `application.properties` |
-| `OpenApiConfig` | Título, versión, descripción y contacto de la documentación Swagger |
-| `LibroRestController` / `CategoriaRestController` / `BibliotecaRestController` | Exponen los endpoints REST |
-| `Libro` / `Categoria` | Entidades del dominio |
-| `LibroDto` / `CategoriaDto` | Datos que llegan en el body al crear o modificar |
+| `OpenApiConfig` | Configuración de Swagger (OpenAPI) |
+| `CorsConfig` | Configura CORS para el frontend |
+| `CargaDatosIniciales` | Carga datos de prueba al arrancar si la BD está vacía |
+| `LibroRestController` / `CategoriaRestController` / `PeticionRestContoller` / `BibliotecaRestController` | Exponen los endpoints REST |
+| `Libro` / `Categoria` / `Peticion` | Entidades JPA del dominio |
+| `LibroCrearDto` / `LibroDto` / `LibroRespuestaDto` / `LibroVencido` | DTOs de libros |
+| `CategoriaCrearDto` / `CategoriaDto` | DTOs de categorías |
+| `PeticionCrearDto` / `PeticionDto` | DTOs de préstamos |
+| `PaginaDto<T>` | DTO genérico para respuestas paginadas |
 | `BibliotecaInfoDto` | Datos que devuelve `/api/biblioteca/info` |
-| `LibroService` / `CategoriaService` / `BibliotecaService` | Interfaces con los métodos del servicio |
-| `LibroServiceBase` / `CategoriaServiceBase` | Desarrollan los métodos y validan los datos |
-| `BibliotecaServiceBase` | Devuelve la información de la biblioteca leyendo `BibliotecaProperties` |
-| `LibroServiceMemoria` / `CategoriaServiceMemoria` | Cargan 40 libros y 40 categorías de prueba en memoria |
-| `LibroServiceJSON` / `CategoriaServiceJSON` | Cargan los datos desde `libros.json` / `categorias.json` |
-| `NotFoundException` | Se lanza cuando no existe el recurso → **404** |
-| `BadRequestException` | Se lanza cuando los datos no son válidos → **400** |
-| `ConflictoException` | Se lanza cuando se repite un ISBN o un nombre de categoría → **409** |
-| `GlobalErrorHandler` | Captura las excepciones y devuelve el error en JSON |
+| `LibroService` / `CategoriaService` / `PeticionService` / `BibliotecaService` | Interfaces con los métodos del servicio |
+| `LibroServiceJpa` / `CategoriaServiceJpa` / `PeticionServiceJpa` / `BibliotecaServiceBase` | Implementaciones JPA de los servicios |
+| `LibroRepository` / `CategoriaRepository` / `PeticionRepository` | Repositorios JPA (acceso a BD) |
+| `@AnioActual` / `@FechaDevolucionPrevista` | Anotaciones personalizadas de validación |
+| `RecursoNoEncontradoException` | Se lanza cuando no existe el recurso → **404** |
+| `PeticionIncorrectaException` | Se lanza cuando los datos no son válidos → **400** |
+| `ConflictoException` | Se lanza cuando hay conflicto de datos → **409** |
+| `ServicioExternoException` | Se lanza cuando falla un servicio externo → **503** |
+| `GlobalErrorHandler` | Captura las excepciones y devuelve el error en JSON (ProblemDetail) |
 
 ---
 
@@ -87,8 +92,10 @@ Cada carpeta tiene su propio `README.md` con el detalle de sus clases.
 
 | Método | Ruta | Descripción | Respuestas |
 |---|---|---|---|
-| `GET` | `/api/libros` | Lista todos los libros; con `?autor=` filtra por autor (contiene, sin distinguir mayúsculas) | 200 |
-| `GET` | `/api/libros/disponibles` | Lista los libros con algún ejemplar disponible | 200 |
+| `GET` | `/api/libros` | Lista todos los libros (paginado) | 200 |
+| `GET` | `/api/libros?autor=` | Filtra por autor (paginado) | 200 |
+| `GET` | `/api/libros?texto=` | Busca por texto en título o autor (paginado) | 200 |
+| `GET` | `/api/libros/disponibles` | Lista los libros con ejemplares disponibles (paginado) | 200 |
 | `GET` | `/api/libros/{id}` | Obtiene un libro por id | 200 · 404 |
 | `POST` | `/api/libros` | Crea un libro | 201 · 400 · 409 |
 | `PUT` | `/api/libros/{id}` | Modifica un libro por id | 200 · 400 · 404 · 409 |
@@ -99,11 +106,24 @@ Cada carpeta tiene su propio `README.md` con el detalle de sus clases.
 | Método | Ruta | Descripción | Respuestas |
 |---|---|---|---|
 | `GET` | `/api/categorias` | Lista todas las categorías | 200 |
+| `GET` | `/api/categorias?texto=` | Busca por nombre o descripción (paginado) | 200 |
 | `GET` | `/api/categorias/{id}` | Obtiene una categoría por id | 200 · 404 |
-| `GET` | `/api/categorias/{id}/libros` | Lista los libros de una categoría | 200 · 404 |
+| `GET` | `/api/categorias/{id}/libros` | Lista los libros de una categoría (paginado) | 200 · 404 |
 | `POST` | `/api/categorias` | Crea una categoría | 201 · 400 · 409 |
 | `PUT` | `/api/categorias/{id}` | Modifica una categoría por id | 200 · 400 · 404 · 409 |
 | `DELETE` | `/api/categorias/{id}` | Elimina una categoría por id | 204 · 404 |
+
+### 📋 Préstamos (`/api/peticiones`)
+
+| Método | Ruta | Descripción | Respuestas |
+|---|---|---|---|
+| `GET` | `/api/peticiones` | Lista todos los préstamos (paginado) | 200 |
+| `GET` | `/api/peticiones/activos` | Lista préstamos activos (sin devolver, paginado) | 200 |
+| `GET` | `/api/peticiones/vencidos` | Lista préstamos vencidos (paginado) | 200 |
+| `GET` | `/api/peticiones/{id}` | Obtiene un préstamo por id | 200 · 404 |
+| `POST` | `/api/peticiones` | Crea un nuevo préstamo | 201 · 400 · 409 |
+| `PUT` | `/api/peticiones/{id}/devolver` | Registra la devolución de un préstamo | 200 · 404 |
+| `GET` | `/api/peticiones/activos/socio?socio=` | Lista libros activos de un socio (paginado) | 200 |
 
 ### 🏛️ Biblioteca (`/api/biblioteca`)
 
@@ -145,9 +165,10 @@ Cada carpeta tiene su propio `README.md` con el detalle de sus clases.
 
 | Código | Cuándo |
 |---|---|
-| `400 Bad Request` | Faltan datos obligatorios (ISBN, título, autor, nombre…), ISBN sin 13 cifras, nombre de más de 50 caracteres, `ejemplares < 1` o `categoriaId` que no existe |
-| `404 Not Found` | No existe el libro o la categoría con ese id |
-| `409 Conflict` | El ISBN o el nombre de la categoría ya existe |
+| `400 Bad Request` | Faltan datos obligatorios, validaciones fallan (ISBN sin 13 cifras, nombre > 50 caracteres, `ejemplares < 1`), o el libro no tiene ejemplares disponibles |
+| `404 Not Found` | No existe el libro, categoría o préstamo con ese id |
+| `409 Conflict` | El ISBN o el nombre de la categoría ya existe, o violación de integridad de datos |
+| `503 Service Unavailable` | Fallo en un servicio externo |
 
 Los errores salen en formato `ProblemDetail`:
 
@@ -212,16 +233,33 @@ Spring carga las propiedades `biblioteca.*` en el record `BibliotecaProperties` 
 // @ResponseStatus      -> Fija el código HTTP de respuesta (201, 204)
 // @RequestBody         -> JSON del body a objeto Java
 
+// ---- Spring Data JPA ----
+// @Entity              -> Marca una clase como entidad JPA
+// @Table              -> Nombre de la tabla en la BD
+// @Id                 -> Campo identificador primario
+// @GeneratedValue      -> La BD genera el ID automáticamente
+// @Column             -> Configuración de columna
+// @ManyToOne          -> Relación muchos a uno
+// @JoinColumn         -> Columna de unión para relaciones
+// @Repository         -> Marca un repositorio JPA
+
 // ---- Spring ----
 // @Service             -> Spring crea el servicio y lo inyecta en los controllers
 // @Configuration       -> Clase de configuración
 // @ConfigurationProperties -> Lee propiedades con un prefijo
 // @RestControllerAdvice    -> Manejador global de errores
 // @ExceptionHandler        -> Qué hacer con cada excepción
+// @Transactional       -> Asegura ejecución en transacción
 
 // ---- Swagger ----
 // @Tag / @Operation / @ApiResponse / @OpenAPIDefinition -> Documentación
 // @Schema             -> Descripción y ejemplo de cada campo
+
+// ---- Jakarta Validation ----
+// @NotBlank / @NotNull -> Validaciones de campos obligatorios
+// @Size / @Min / @Max  -> Validaciones de rango
+// @Pattern             -> Validación con regex
+// @Valid               -> Activa validación en cascada
 
 // ---- Lombok ----
 // @Getter / @Setter / @NoArgsConstructor / @AllArgsConstructor -> Genera código repetitivo
@@ -268,8 +306,10 @@ La colección exportada está en `postman/Biblioteca Decroly.postman_collection.
 ## 🛠️ Tecnologías
 
 - **Java 25**
-- **Spring Boot 4.1.1** (Spring Web MVC)
+- **Spring Boot 4.1.1** (Spring Web MVC, Spring Data JPA)
 - **SpringDoc OpenAPI 3.1.0** (Swagger UI)
+- **H2 Database** (base de datos en memoria para desarrollo)
+- **Jakarta Validation** (validación de DTOs)
 - **Jackson 3** (lectura de JSON)
 - **Lombok**
 - **JUnit 5**
