@@ -50,7 +50,7 @@ public class LibroServiceJpa implements LibroService {
 
     @Override
     public PaginaDto<Libro> buscarTextoCoincidenteAutorOtitulo(String texto, Pageable pageable){
-        return libroRepository.findByTextoContainingIgnoreCase(texto, pageable);
+        return PaginaDto.desde(libroRepository.findByTextoContainingIgnoreCase(texto, pageable));
     }
 
     @Override
@@ -60,28 +60,28 @@ public class LibroServiceJpa implements LibroService {
 
     @Override
     public PaginaDto<Libro> listarLibrosDisponibles(int disponibles, Pageable pageable) {
-        return libroRepository.findLibroByDisponiblesGreaterThan(disponibles, pageable);
+        return PaginaDto.desde(libroRepository.findLibroByDisponiblesGreaterThan(disponibles, pageable));
     }
     
 
     @Override
     public PaginaDto<Libro> listarLibrosDeAutor(String autor, Pageable pageable) {
-        return libroRepository.findByAutorContainingIgnoreCase(autor, pageable);
+        return PaginaDto.desde(libroRepository.findByAutorContainingIgnoreCase(autor, pageable));
     }
 
     @Override
     public PaginaDto<Libro> listarLibrosPorTexto(String texto, Pageable pageable) {
-        return libroRepository.findByTextoContainingIgnoreCase(texto, pageable);
+        return PaginaDto.desde(libroRepository.findByTextoContainingIgnoreCase(texto, pageable));
     }
 
     @Override
     public PaginaDto<Libro> listarLibrosPorCategoriaId(Long categoriaId, Pageable pageable) {
-        return libroRepository.findAllByCategoriaId(categoriaId, pageable);
+        return PaginaDto.desde(libroRepository.findAllByCategoriaId(categoriaId, pageable));
     }
 
     @Override
     public PaginaDto<Peticion> listarLibrosVencidos(Pageable pageable) {
-        return peticionRepository.findPeticionesVencidas(LocalDate.now(), pageable);
+        return PaginaDto.desde(peticionRepository.findPeticionesVencidas(LocalDate.now(), pageable));
     }
 
 //    @Override

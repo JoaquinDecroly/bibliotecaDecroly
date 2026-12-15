@@ -4,6 +4,8 @@ import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.info.Contact;
 import io.swagger.v3.oas.annotations.info.Info;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.web.config.EnableSpringDataWebSupport;
+import static org.springframework.data.web.config.EnableSpringDataWebSupport.PageSerializationMode.VIA_DTO;
 
 /**
  * Configura la información general que se muestra en la documentación OpenAPI
@@ -17,6 +19,7 @@ import org.springframework.context.annotation.Configuration;
         contact = @Contact(
                 name = "Joaquín Valentín Ottonello",
                 url = "https://github.com/JoaquinDecroly")))
+@EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO)
 public class OpenApiConfig {
 
 }

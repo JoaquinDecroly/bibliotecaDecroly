@@ -2,7 +2,6 @@
 package es.decroly.biblioteca.repositories;
 
 import es.decroly.biblioteca.domain.Libro;
-import es.decroly.biblioteca.dto.Paginado.PaginaDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -21,15 +20,15 @@ public interface LibroRepository extends JpaRepository<Libro, Long> {
 
     boolean existsByIsbnAndIdNot(String isbn, Long id);
 
-    PaginaDto<Libro> findByCategoria_Id(Long categoriaId);
+    Page<Libro> findByCategoria_Id(Long categoriaId, Pageable pageable);
 
-    PaginaDto<Libro> findByAutorContainingIgnoreCase(
+    Page<Libro> findByAutorContainingIgnoreCase(
             String autor, Pageable pageable);
 
-    PaginaDto<Libro> findLibroByDisponiblesGreaterThan(
+    Page<Libro> findLibroByDisponiblesGreaterThan(
             int disponibles, Pageable pageable);
 
-    PaginaDto<Libro> findAllByCategoriaId(
+    Page<Libro> findAllByCategoriaId(
             Long categoriaId, Pageable pageable);
 
     @Query("""
@@ -37,6 +36,6 @@ public interface LibroRepository extends JpaRepository<Libro, Long> {
         WHERE LOWER(l.titulo) LIKE LOWER(CONCAT('%', :texto, '%'))
         OR LOWER(l.autor) LIKE LOWER(CONCAT('%', :texto, '%'))
     """)
-    PaginaDto<Libro> findByTextoContainingIgnoreCase(
+    Page<Libro> findByTextoContainingIgnoreCase(
             @Param("texto") String texto, Pageable pageable);
 }

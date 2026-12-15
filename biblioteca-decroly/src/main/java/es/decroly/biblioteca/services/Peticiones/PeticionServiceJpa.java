@@ -38,12 +38,12 @@ public class PeticionServiceJpa implements PeticionService {
 
     @Override
     public PaginaDto<Peticion> listarActivos(Pageable pageable) {
-        return peticionRepository.findByFechaDevolucionIsNull(pageable);
+        return PaginaDto.desde(peticionRepository.findByFechaDevolucionIsNull(pageable));
     }
 
     @Override
     public PaginaDto<Peticion> listarVencidos(LocalDate now, Pageable pageable) {
-        return peticionRepository.findPeticionesVencidas(now, pageable);
+        return PaginaDto.desde(peticionRepository.findPeticionesVencidas(now, pageable));
     }
 
     @Override
@@ -228,6 +228,6 @@ public Peticion devolver(Long id) {
 
     @Override
     public PaginaDto<Libro> listarActivosPorSocio(String socio, Pageable pageable) {
-        return peticionRepository.librosActivosPorSocio(socio, pageable);
+        return PaginaDto.desde(peticionRepository.librosActivosPorSocio(socio, pageable));
     }
 }

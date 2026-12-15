@@ -81,7 +81,7 @@ public class CategoriaServiceJpa implements CategoriaService{
                 .orElseThrow(() ->
                         new RecursoNoEncontradoException("No existe esa categoría"));
 
-        return libroRepository.findAllByCategoriaId(id, pageable);
+        return PaginaDto.desde(libroRepository.findAllByCategoriaId(id, pageable));
     }
 
     @Override
@@ -115,9 +115,9 @@ public class CategoriaServiceJpa implements CategoriaService{
 
     @Override
     public PaginaDto<Categoria> buscarNombreODescripcion(String texto, Pageable pageable) {
-        return categoriaRepository
+        return PaginaDto.desde(categoriaRepository
                 .findDistinctByNombreContainingIgnoreCaseOrDescripcionContainingIgnoreCase(
-                        texto, texto, pageable);
+                        texto, texto, pageable));
     }
 
 

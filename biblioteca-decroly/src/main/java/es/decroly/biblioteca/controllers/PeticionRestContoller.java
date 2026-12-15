@@ -114,6 +114,32 @@ public class PeticionRestContoller {
 
 
     /**
+     * Endpoint para listar los libros activos de un socio.
+     * GET /api/prestamos/socio?socio=Juan
+     *
+     * @param socio Nombre del socio para filtrar sus préstamos activos
+     * @return Lista de libros activos del socio
+     */
+    @Operation(summary = "Listar libros activos de un socio")
+    @ApiResponse(responseCode = "200", description = "Colección de libros activos del socio")
+    @GetMapping("/socio")
+    public PaginaDto<LibroRespuestaDto> listarLibrosActivosPorSocio(
+            @RequestParam String socio,
+            Pageable pageable) {
+
+        PaginaDto<Libro> libros = peticionService.listarActivosPorSocio(socio, pageable);
+
+        return new PaginaDto<>(
+                libros.contenido().stream().map(this::convertirADtoLibro).toList(),
+                libros.pagina(),
+                libros.tamano(),
+                libros.totalElementos(),
+                libros.totalPaginas()
+        );
+    }
+
+
+    /**
      * Endpoint para crear un nuevo préstamo.
      * POST /api/prestamos
      *
@@ -190,35 +216,6 @@ public class PeticionRestContoller {
         Peticion p = peticionService.devolver(id);
 
         return convertirADto(p);
-    }
-
-    /**
-     * Endpoint para consultar los libros de los préstamos activos de un socio.
-     * GET /api/prestamos?socio=Juan
-     *
-     * @param socio Nombre o parte del nombre del socio
-     * @param pageable Datos de paginación
-     * @return Página de libros asociados a préstamos activos del socio
-     */
-    @Operation(summary = "Consultar préstamos activos por socio")
-    @ApiResponse(responseCode = "200", description = "Libros de los préstamos activos del socio")
-    @GetMapping
-    public ResponseEntity<PaginaDto<LibroRespuestaDto>> listarActivosPorSocio(
-            @RequestParam String socio,
-            Pageable pageable) {
-
-        PaginaDto<Libro> libros = peticionService.listarActivosPorSocio(socio, pageable);
-
-        PaginaDto<LibroRespuestaDto> respuesta =
-            new PaginaDto<>(
-                    libros.contenido().stream().map(this::convertirADtoLibro).toList(),
-                    libros.pagina(),
-                    libros.tamano(),
-                    libros.totalElementos(),
-                    libros.totalPaginas()
-        );
-
-        return ResponseEntity.ok(respuesta);
     }
 
     //-------AUXILIAR-----------
