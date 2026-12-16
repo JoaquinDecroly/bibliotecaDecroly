@@ -5,7 +5,6 @@ import es.decroly.biblioteca.dto.Libro.LibroCrearDto;
 import es.decroly.biblioteca.dto.Libro.LibroDto;
 import es.decroly.biblioteca.dto.Libro.LibroRespuestaDto;
 import es.decroly.biblioteca.dto.Paginado.PaginaDto;
-import es.decroly.biblioteca.repositories.LibroRepository;
 import es.decroly.biblioteca.services.libro.LibroService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -78,10 +77,16 @@ public class LibroRestController {
     /**
      * Endpoint para listar todos los libros del sistema.
      * Con el parámetro autor filtra por autor (contiene, sin distinguir mayúsculas).
+     * Con el parámetro texto filtra por título o autor (contiene, sin distinguir mayúsculas).
+     * Con el parámetro categoriaId filtra por categoría.
      * GET /api/libros
      * GET /api/libros?autor=texto
+     * GET /api/libros?texto=texto
+     * GET /api/libros?categoriaId=id
      *
      * @param autor Texto a buscar en el autor (opcional)
+     * @param texto Texto a buscar en título o autor (opcional)
+     * @param categoriaId ID de la categoría (opcional)
      * @return Lista de libros
      */
     //----GET PARA OBTENER TODOS LOS LIBROS (O LOS DE UN AUTOR)-------
