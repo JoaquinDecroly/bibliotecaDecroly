@@ -31,3 +31,17 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Spring Boot ###
+application-local.properties
+application-*.local.properties
+*.log
+logs/
+
+### H2 Database ###
+*.db
+*.trace.db
+
+### Environment Variables ###
+.env
+.env.local
