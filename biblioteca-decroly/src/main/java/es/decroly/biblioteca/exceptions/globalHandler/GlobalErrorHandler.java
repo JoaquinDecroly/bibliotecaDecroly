@@ -107,4 +107,15 @@ import java.util.Map;
         problema.setProperty("errores", errores);
         return problema;
     }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrityViolation(
+            DataIntegrityViolationException ex) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                "La operación no se puede realizar porque incumple una restricción de integridad."
+        );
+        problema.setTitle("Conflicto de integridad");
+        return problema;
+    }
 }
