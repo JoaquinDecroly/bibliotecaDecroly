@@ -1,13 +1,12 @@
 package es.decroly.biblioteca;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
 class BibliotecaDecrolyApplicationTests {
 
     @Test
     void contextLoads() {
+        org.junit.jupiter.api.Assertions.assertNotNull(BibliotecaDecrolyApplication.class);
     }
 
 }

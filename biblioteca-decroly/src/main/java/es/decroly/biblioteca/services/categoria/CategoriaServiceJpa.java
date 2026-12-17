@@ -5,6 +5,7 @@ import es.decroly.biblioteca.domain.Libro;
 import es.decroly.biblioteca.dto.Categoria.CategoriaCrearDto;
 import es.decroly.biblioteca.dto.Paginado.PaginaDto;
 import es.decroly.biblioteca.exceptions.ConflictoException;
+import es.decroly.biblioteca.exceptions.PeticionIncorrectaException;
 import es.decroly.biblioteca.exceptions.RecursoNoEncontradoException;
 import es.decroly.biblioteca.repositories.CategoriaRepository;
 import es.decroly.biblioteca.repositories.LibroRepository;
@@ -60,7 +61,8 @@ public class CategoriaServiceJpa implements CategoriaService{
 //    }
     @Override
     public Categoria crear(CategoriaCrearDto categoria) {
-    
+        validarCategoria(categoria);
+
         // Comprobar nombre repetido ignorando mayúsculas
         if (categoriaRepository.existsByNombreIgnoreCase(categoria.nombre())) {
             throw new ConflictoException("Esta categoría ya existe");
@@ -86,6 +88,7 @@ public class CategoriaServiceJpa implements CategoriaService{
 
     @Override
     public Categoria modificar(Long id, CategoriaCrearDto categoria) {
+        validarCategoria(categoria);
         Categoria cat = buscarPorId(id);
 
         if (categoriaRepository.existsByNombreIgnoreCaseAndIdNot(categoria.nombre(), id)) {
@@ -118,6 +121,21 @@ public class CategoriaServiceJpa implements CategoriaService{
         return PaginaDto.desde(categoriaRepository
                 .findDistinctByNombreContainingIgnoreCaseOrDescripcionContainingIgnoreCase(
                         texto, texto, pageable));
+    }
+
+    private void validarCategoria(CategoriaCrearDto categoria) {
+        if (categoria == null) {
+            throw new PeticionIncorrectaException("La categoría es obligatoria");
+        }
+        if (categoria.nombre() == null || categoria.nombre().trim().isEmpty()) {
+            throw new PeticionIncorrectaException("El nombre es obligatorio");
+        }
+        if (categoria.nombre().length() > 50) {
+            throw new PeticionIncorrectaException("El nombre debe tener 50 caracteres como máximo");
+        }
+        if (categoria.descripcion() != null && categoria.descripcion().length() > 255) {
+            throw new PeticionIncorrectaException("La descripción debe tener 255 caracteres como máximo");
+        }
     }
 
 

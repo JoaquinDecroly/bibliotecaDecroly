@@ -7,6 +7,7 @@ import es.decroly.biblioteca.dto.Libro.LibroCrearDto;
 import es.decroly.biblioteca.dto.Libro.LibroDto;
 import es.decroly.biblioteca.dto.Paginado.PaginaDto;
 import es.decroly.biblioteca.exceptions.ConflictoException;
+import es.decroly.biblioteca.exceptions.PeticionIncorrectaException;
 import es.decroly.biblioteca.exceptions.RecursoNoEncontradoException;
 import es.decroly.biblioteca.repositories.CategoriaRepository;
 import es.decroly.biblioteca.repositories.LibroRepository;
@@ -45,7 +46,12 @@ public class LibroServiceJpa implements LibroService {
 
     @Override
     public boolean existeISBN(String isbn, Long id) {
-        return libroRepository.existsByIsbn(isbn);
+        if (isbn == null) {
+            return false;
+        }
+        return id == null
+                ? libroRepository.existsByIsbn(isbn)
+                : libroRepository.existsByIsbnAndIdNot(isbn, id);
     }
 
     @Override
@@ -125,7 +131,7 @@ public class LibroServiceJpa implements LibroService {
 
     @Override
     public Libro crear(@Valid LibroCrearDto libro) {
-
+        validarLibroCrear(libro);
         // Comprobar ISBN repetido
         if (libroRepository.existsByIsbn(libro.isbn())) {
             throw new ConflictoException("Ya existe un libro con ese ISBN");
@@ -186,7 +192,7 @@ public class LibroServiceJpa implements LibroService {
 
     @Override
     public Libro modificar(Long id, @Valid LibroDto libro) {
-
+        validarLibroModificar(libro);
         // Buscar libro
         Libro l = buscarPorId(id);
 
@@ -271,6 +277,50 @@ public class LibroServiceJpa implements LibroService {
 
         // Eliminar libro
         libroRepository.delete(libro);
+    }
+
+    private void validarLibroCrear(LibroCrearDto libro) {
+        if (libro == null) {
+            throw new PeticionIncorrectaException("El libro es obligatorio");
+        }
+        validarDatosLibro(libro.isbn(), libro.titulo(), libro.autor(),
+                libro.anioPublicacion(), libro.ejemplares(), libro.categoriaId());
+    }
+
+    private void validarLibroModificar(LibroDto libro) {
+        if (libro == null) {
+            throw new PeticionIncorrectaException("El libro es obligatorio");
+        }
+        validarDatosLibro(libro.isbn(), libro.titulo(), libro.autor(),
+                libro.anioPublicacion(), libro.ejemplares(), libro.categoriaId());
+    }
+
+    private void validarDatosLibro(String isbn, String titulo, String autor,
+                                   int anio, int ejemplares, Long categoriaId) {
+        if (isbn == null || !isbn.matches("\\d{13}")) {
+            throw new PeticionIncorrectaException("El ISBN debe tener 13 cifras");
+        }
+        if (titulo == null || titulo.trim().isEmpty()) {
+            throw new PeticionIncorrectaException("El título es obligatorio");
+        }
+        if (titulo.length() < 3) {
+            throw new PeticionIncorrectaException("El título debe tener al menos 3 caracteres");
+        }
+        if (autor == null || autor.trim().isEmpty()) {
+            throw new PeticionIncorrectaException("El autor es obligatorio");
+        }
+        if (autor.length() > 50) {
+            throw new PeticionIncorrectaException("El autor debe tener 50 caracteres como máximo");
+        }
+        if (anio < 1000 || anio > java.time.Year.now().getValue()) {
+            throw new PeticionIncorrectaException("El año de publicación no es válido");
+        }
+        if (ejemplares < 1) {
+            throw new PeticionIncorrectaException("Debe haber al menos un ejemplar");
+        }
+        if (categoriaId == null) {
+            throw new PeticionIncorrectaException("La categoría es obligatoria");
+        }
     }
 
 }
