@@ -10,6 +10,16 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
+/**
+ * Repositorio JPA para el acceso persistente a libros.
+ *
+ * <p>Incluye consultas por categoría, autor, disponibilidad, ISBN y coincidencias
+ * de texto en título o autor. También permite comprobar restricciones de integridad
+ * antes de modificar o eliminar registros.</p>
+ *
+ * @author Joaquín Ottonello
+ * @version 1.0
+ */
 public interface LibroRepository extends JpaRepository<Libro, Long> {
 
     Libro findByCategoriaId(Long categoriaId);
@@ -19,6 +29,8 @@ public interface LibroRepository extends JpaRepository<Libro, Long> {
     boolean existsByIsbn(String isbn);
 
     boolean existsByIsbnAndIdNot(String isbn, Long id);
+
+    List<Libro> findAllByCategoriaId(Long categoriaId);
 
     Page<Libro> findByCategoria_Id(Long categoriaId, Pageable pageable);
 

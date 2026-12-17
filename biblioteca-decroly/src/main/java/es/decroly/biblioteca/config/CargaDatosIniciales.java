@@ -14,6 +14,17 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Inicializador que carga datos de ejemplo al arrancar la aplicación.
+ *
+ * <p>Implementa {@link org.springframework.boot.CommandLineRunner} y comprueba
+ * si las tablas de categorías, libros y préstamos están vacías. Si lo están,
+ * crea un conjunto inicial coherente para facilitar el desarrollo y las pruebas.
+ * No reemplaza ni elimina datos existentes.</p>
+ *
+ * @author Equipo de desarrollo de Biblioteca Decroly
+ * @version 1.0
+ */
 @Component
 @RequiredArgsConstructor
 public class CargaDatosIniciales implements CommandLineRunner {
@@ -26,21 +37,18 @@ public class CargaDatosIniciales implements CommandLineRunner {
     @Override
     public void run(String... args) {
 
-        // Comprobar si la base de datos está vacía
         if (categoriaRepository.count() > 0 ||
                 libroRepository.count() > 0 ||
                 peticionRepository.count() > 0) {
             return;
         }
 
-        // Crear categorías
         Categoria c1 = new Categoria("Novela", "Libros de novela");
         Categoria c2 = new Categoria("Historia", "Libros de historia");
         Categoria c3 = new Categoria("Tecnología", "Libros tecnológicos");
 
         categoriaRepository.saveAll(List.of(c1, c2, c3));
 
-        // Crear libros
         List<Libro> libros = new ArrayList<>();
 
         libros.add(crearLibro("9788437604947", "Cien años de soledad",
@@ -63,11 +71,9 @@ public class CargaDatosIniciales implements CommandLineRunner {
 
         libroRepository.saveAll(libros);
 
-        // Fechas de ejemplo
         LocalDate hoy = LocalDate.now();
         int dias = bibliotecaProperties.diasPrestamo();
 
-        // Préstamo 1: activo y vencido
         Peticion p1 = crearPeticion(
                 libros.get(0),
                 "Lucía Pérez",
@@ -76,7 +82,6 @@ public class CargaDatosIniciales implements CommandLineRunner {
                 null
         );
 
-        // Préstamo 2: ya devuelto
         Peticion p2 = crearPeticion(
                 libros.get(1),
                 "Carlos López",
@@ -85,7 +90,6 @@ public class CargaDatosIniciales implements CommandLineRunner {
                 hoy.minusDays(3)
         );
 
-        // Préstamo 3: activo
         Peticion p3 = crearPeticion(
                 libros.get(2),
                 "Ana García",
@@ -94,7 +98,6 @@ public class CargaDatosIniciales implements CommandLineRunner {
                 null
         );
 
-        // Actualizar ejemplares disponibles
         libros.get(0).setDisponibles(1);
         libros.get(2).setDisponibles(1);
 

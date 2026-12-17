@@ -20,6 +20,18 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Implementación JPA de las operaciones de gestión de libros.
+ *
+ * <p>Centraliza la creación, modificación, consulta y eliminación de libros,
+ * incluyendo las reglas de ISBN único, categoría existente, disponibilidad y
+ * préstamos activos. Las operaciones que modifican varias entidades se ejecutan
+ * mediante transacciones gestionadas por Spring.</p>
+ *
+ * @author Equipo de desarrollo de Biblioteca Decroly
+ * @version 1.0
+ * @see es.decroly.biblioteca.services.libro.LibroService
+ */
 @Service
 @RequiredArgsConstructor
 public class LibroServiceJpa implements LibroService {
@@ -90,59 +102,17 @@ public class LibroServiceJpa implements LibroService {
         return PaginaDto.desde(peticionRepository.findPeticionesVencidas(LocalDate.now(), pageable));
     }
 
-//    @Override
-//    public Libro crear(@Valid LibroCrearDto libro) {
-//
-//        // Comprobar ISBN repetido
-//        if (libroRepository.existsByIsbn(libro.isbn())) {
-//            throw new ConflictoException("Ya existe un libro con ese ISBN");
-//        }
-//
-//        // Buscar categoría
-//        Categoria categoria = categoriaRepository.findById(libro.categoriaId())
-//                .orElseThrow(() ->
-//                        new RecursoNoEncontradoException("No existe esa categoría"));
-//
-//        Libro l = new Libro();
-//        l.setIsbn(libro.isbn());
-//        l.setTitulo(libro.titulo());
-//        l.setAutor(libro.autor());
-//        l.setAnioPublicacion(libro.anioPublicacion());
-//        l.getCategoria().setId(libro.categoriaId());
-//        l.setEjemplares((int) (listarLibros().stream().filter((p)-> p.getTitulo() == libro.titulo()).count()));
-//
-//        int prestamosActivos = peticionRepository.contarPrestamosActivosPorLibro(l.getId());
-//        int ejemplares = ((int) (listarLibros().stream().filter((p)-> p.getTitulo() == libro.titulo()).count()));
-//
-//        // No podemos reducir los ejemplares por debajo de los préstamos activos
-//        if (ejemplares < prestamosActivos) {
-//            throw new ConflictoException("No se pueden reducir los ejemplares por debajo de los préstamos activos");
-//        }
-//
-//        l.setDisponibles( ejemplares - prestamosActivos);
-//
-//        if (libroRepository.existsByIsbn(libro.isbn())) {
-//            throw new ConflictoException("Ya existe un libro con ese ISBN");
-//
-//        }else{
-//            return libroRepository.save(l);
-//        }
-//    }
-
     @Override
     public Libro crear(@Valid LibroCrearDto libro) {
         validarLibroCrear(libro);
-        // Comprobar ISBN repetido
         if (libroRepository.existsByIsbn(libro.isbn())) {
             throw new ConflictoException("Ya existe un libro con ese ISBN");
         }
 
-        // Buscar categoría
         Categoria categoria = categoriaRepository.findById(libro.categoriaId())
                 .orElseThrow(() ->
                         new RecursoNoEncontradoException("No existe esa categoría"));
 
-        // Crear libro
         Libro l = new Libro();
 
         l.setIsbn(libro.isbn());
@@ -151,72 +121,33 @@ public class LibroServiceJpa implements LibroService {
         l.setAnioPublicacion(libro.anioPublicacion());
         l.setCategoria(categoria);
 
-        // Los disponibles inicialmente son iguales a los ejemplares
         l.setEjemplares(libro.ejemplares());
         l.setDisponibles(libro.ejemplares());
 
         return libroRepository.save(l);
     }
 
-//    @Override
-//    public Libro modificar(Long id, @Valid LibroDto libro) {
-//
-//        // Buscamos el libro que queremos modificar
-//        Libro l = buscarPorId(id);
-//
-//        // Comprobamos cuántos préstamos activos tiene este libro
-//        int prestamosActivos = peticionRepository.contarPrestamosActivosPorLibro(id);
-//
-//        // No podemos reducir los ejemplares por debajo de los préstamos activos
-//        if (libro.ejemplares() < prestamosActivos) {
-//            throw new ConflictoException("No se pueden reducir los ejemplares por debajo de los préstamos activos");
-//        }
-//
-//        // Modificamos los datos
-//        l.setTitulo(libro.titulo());
-//        l.setAutor(libro.autor());
-//        l.setIsbn(libro.isbn());
-//        l.setAnioPublicacion(libro.anioPublicacion());
-//        
-//        Categoria categoria = categoriaRepository.findById(libro.categoriaId())
-//                .orElseThrow(() -> new RecursoNoEncontradoException("Categoría no encontrada"));
-//
-//        l.setCategoria(categoria);
-//        l.setEjemplares(libro.ejemplares());
-//
-//        // Recalculamos los ejemplares disponibles
-//        l.setDisponibles(libro.ejemplares() - prestamosActivos);
-//
-//        return libroRepository.save(l);
-//    }
-
     @Override
     public Libro modificar(Long id, @Valid LibroDto libro) {
         validarLibroModificar(libro);
-        // Buscar libro
         Libro l = buscarPorId(id);
 
-        // Comprobar ISBN repetido en otro libro
         if (libroRepository.existsByIsbnAndIdNot(libro.isbn(), id)) {
             throw new ConflictoException("Ese ISBN ya pertenece a otro libro");
         }
 
-        // Contar préstamos activos
         int prestamosActivos =
                 peticionRepository.contarPrestamosActivosPorLibro(id);
 
-        // No permitir reducir ejemplares por debajo de los préstamos activos
         if (libro.ejemplares() < prestamosActivos) {
             throw new ConflictoException(
                     "No se pueden reducir los ejemplares por debajo de los préstamos activos");
         }
 
-        // Buscar categoría
         Categoria categoria = categoriaRepository.findById(libro.categoriaId())
                 .orElseThrow(() ->
                         new RecursoNoEncontradoException("Categoría no encontrada"));
 
-        // Modificar datos
         l.setIsbn(libro.isbn());
         l.setTitulo(libro.titulo());
         l.setAutor(libro.autor());
@@ -224,49 +155,18 @@ public class LibroServiceJpa implements LibroService {
         l.setCategoria(categoria);
         l.setEjemplares(libro.ejemplares());
 
-        // Recalcular disponibles
         l.setDisponibles(libro.ejemplares() - prestamosActivos);
 
         return libroRepository.save(l);
     }
 
-//    @Override
-//    public void eliminar(Long id) {
-//        if(!libroRepository.existsById(id)){
-//            throw new RecursoNoEncontradoException("No existe el libro");
-//        }
-//
-//        int l = (-1);
-//        Libro l1 = null;
-//
-//        for(Libro lE : libroRepository.findAll()){
-//            if(lE != null){
-//                l = lE.getEjemplares();
-//                l1 = lE;
-//            }
-//        }
-//
-//        if(l != (-1)){
-//            Libro finalL = l1;
-//            Optional<Libro> lEx = libroRepository.findAll().stream().filter((libro -> libro.getId() == finalL.getId())).findFirst();
-//            
-//            if(lEx.isPresent()){
-//                l1.setEjemplares(lEx.get().getEjemplares() - 1);
-//            }
-//        }
-//
-//        libroRepository.deleteById(id);
-//    }
-
     @Override
     public void eliminar(Long id) {
 
-        // Buscar libro
         Libro libro = libroRepository.findById(id)
                 .orElseThrow(() ->
                         new RecursoNoEncontradoException("No existe el libro"));
 
-        // Comprobar préstamos activos
         int prestamosActivos =
                 peticionRepository.contarPrestamosActivosPorLibro(id);
 
@@ -275,7 +175,6 @@ public class LibroServiceJpa implements LibroService {
                     "No se puede eliminar un libro con préstamos activos");
         }
 
-        // Eliminar libro
         libroRepository.delete(libro);
     }
 

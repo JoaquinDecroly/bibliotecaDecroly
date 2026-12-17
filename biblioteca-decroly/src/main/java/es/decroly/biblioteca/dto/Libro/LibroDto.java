@@ -3,6 +3,9 @@ package es.decroly.biblioteca.dto.Libro;
 import es.decroly.biblioteca.anotations.anioActual.AnioActual;
 import jakarta.validation.constraints.*;
 
+/**
+ * Datos recibidos para crear o modificar un libro.
+ */
 public record LibroDto(
         @NotBlank(message = "El ISBN es obligatorio")
         @Pattern(regexp = "\\d{13}",

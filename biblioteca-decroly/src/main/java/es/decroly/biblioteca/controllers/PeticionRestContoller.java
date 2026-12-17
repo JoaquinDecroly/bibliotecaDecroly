@@ -26,17 +26,17 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Optional;
-
-// ================== AUXILIARES ==================
-// @RestController -> Clase que devuelve JSON
-// @RequiredArgsConstructor -> Lombok crea el constructor con los atributos final
-// @PathVariable -> Valor de la ruta
-// @RequestParam -> Valor tras el ?
-// @RequestBody -> JSON del body a objeto Java
-// @ResponseStatus -> Fija el código HTTP de respuesta
-
+/**
+ * Controlador REST encargado de la API de préstamos.
+ *
+ * <p>Expone operaciones para consultar préstamos activos o vencidos, consultar los
+ * libros activos de un socio, crear préstamos, registrar devoluciones y modificar
+ * préstamos existentes. Las respuestas utilizan DTOs para evitar exponer entidades
+ * JPA directamente.</p>
+ *
+ * @author Equipo de desarrollo de Biblioteca Decroly
+ * @version 1.0
+ */
 @Tag(name = "Peticiones", description = "Gestión de peticiones de préstamo")
 @RequestMapping("/api/prestamos")
 @RestController
@@ -48,9 +48,6 @@ public class PeticionRestContoller {
     private final LibroServiceJpa libroServiceJpa;
 
 
-    // ================== ENDPOINTS PETICIONES ==================
-    // Ruta base: /api/prestamos
-
 
     /**
      * Endpoint para listar los préstamos.
@@ -60,7 +57,6 @@ public class PeticionRestContoller {
      * @param activos Indica si se quieren consultar únicamente los préstamos activos
      * @return Lista de préstamos
      */
-    //----GET PARA OBTENER TODAS LAS PETICIONES-----
 
     @Operation(summary = "Listar todos los préstamos")
     @ApiResponse(responseCode = "200", description = "Colección de préstamos")
@@ -93,7 +89,6 @@ public class PeticionRestContoller {
      *
      * @return Lista de préstamos vencidos
      */
-    //----GET PARA OBTENER LOS PRÉSTAMOS VENCIDOS----
 
     @Operation(summary = "Listar préstamos vencidos")
     @ApiResponse(responseCode = "200", description = "Colección de préstamos vencidos")
@@ -146,7 +141,6 @@ public class PeticionRestContoller {
      * @param dto DTO con los datos del préstamo a crear
      * @return Préstamo creado
      */
-    //-----POST PARA AÑADIR PETICIÓN-----
 
     @Operation(summary = "Añadir un préstamo")
     @ApiResponse(responseCode = "201", description = "Préstamo añadido exitosamente")
@@ -162,19 +156,6 @@ public class PeticionRestContoller {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public PeticionDto add(@Valid @RequestBody PeticionCrearDto dto) {
-//        Libro l = libroService.buscarPorId(dto.libroId());
-//        Optional<Peticion> p = peticionService.buscarPorId(dto.libroId());
-//
-//        if(l != null) {
-//            if(p.isEmpty()){
-//                return peticionService.crear(dto);
-//            }else{
-//                throw new ConflictoException("Dicha petición ya existe");
-//            }
-//        }else{
-//            throw new ConflictoException("El libro que quiere o no existe, o no se encontró");
-//        }
-
         Peticion p = peticionService.crear(dto);
 
         return convertirADto(p);
@@ -188,7 +169,6 @@ public class PeticionRestContoller {
      * @param id Identificador del préstamo a devolver
      * @return Préstamo actualizado
      */
-    //----PUT PARA REGISTRAR LA DEVOLUCIÓN----
 
     @Operation(summary = "Registrar la devolución de un préstamo")
     @ApiResponse(responseCode = "200", description = "Devolución registrada correctamente")
@@ -200,25 +180,26 @@ public class PeticionRestContoller {
                     schema = @Schema(implementation = ProblemDetail.class)))
     @PutMapping("/{id}/devolucion")
     public PeticionDto devolver(@PathVariable Long id) {
-//        Libro l = libroService.buscarPorId(id);
-//        Optional<Peticion> p = peticionService.buscarPorId(id);
-//
-//        if(l != null) {
-//            if(p.isPresent()){
-//                peticionService.devolver(id);
-//            }else{
-//                throw new ConflictoException("Dicha petición no existe");
-//            }
-//        }else{
-//            throw new ConflictoException("El libro que quiere o no existe, o no se encontró");
-//        }
-
         Peticion p = peticionService.devolver(id);
 
         return convertirADto(p);
     }
 
-    //-------AUXILIAR-----------
+    /**
+     * Modifica un préstamo existente.
+     *
+     * @param id identificador del préstamo
+     * @param dto nuevos datos del préstamo
+     * @return préstamo actualizado
+     */
+    @Operation(summary = "Modificar un préstamo")
+    @PutMapping("/{id}")
+    public PeticionDto modificar(
+            @PathVariable Long id,
+            @Valid @RequestBody PeticionCrearDto dto) {
+        return convertirADto(peticionService.modificar(id, dto));
+    }
+
     private PeticionDto convertirADto(Peticion p) {
         return new PeticionDto(
                 p.getId(),

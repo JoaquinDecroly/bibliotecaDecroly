@@ -9,6 +9,16 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 
+/**
+ * Entidad JPA que representa una petición o préstamo de biblioteca.
+ *
+ * <p>Asocia un socio con un libro concreto y registra las fechas de préstamo,
+ * devolución prevista y devolución efectiva. Una fecha de devolución nula indica
+ * que el préstamo continúa activo.</p>
+ *
+ * @author Equipo de desarrollo de Biblioteca Decroly
+ * @version 1.0
+ */
 @Getter
 @Setter
 @NoArgsConstructor

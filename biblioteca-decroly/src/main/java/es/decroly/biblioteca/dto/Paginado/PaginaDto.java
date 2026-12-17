@@ -4,6 +4,16 @@ import org.springframework.data.domain.Page;
 
 import java.util.List;
 
+/**
+ * Resultado paginado utilizado por la API.
+ *
+ * @param contenido elementos de la página
+ * @param pagina número de página
+ * @param tamano tamaño solicitado
+ * @param totalElementos número total de elementos
+ * @param totalPaginas número total de páginas
+ * @param <T> tipo de elemento
+ */
 public record PaginaDto<T>(List<T> contenido,
                            int pagina,
                            int tamano,

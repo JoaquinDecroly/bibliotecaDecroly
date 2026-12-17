@@ -8,6 +8,9 @@ import org.springframework.beans.factory.annotation.Value;
 
 import java.time.LocalDate;
 
+/**
+ * Validador de fechas de devolución previstas.
+ */
 public class FechaDevolucionPrevistaValidator
         implements ConstraintValidator<FechaDevolucionPrevista, PeticionDto> {
 

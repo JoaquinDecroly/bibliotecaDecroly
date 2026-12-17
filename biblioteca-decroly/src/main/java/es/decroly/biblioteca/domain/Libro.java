@@ -12,6 +12,17 @@ import lombok.Setter;
  * Clase que representa un libro en el sistema de biblioteca.
  * Contiene información sobre el libro y su categoría.
  */
+/**
+ * Entidad JPA que representa una obra disponible en la biblioteca.
+ *
+ * <p>Mantiene los datos bibliográficos del libro, el número total de ejemplares,
+ * los ejemplares disponibles y su relación con una categoría. Los cambios en
+ * disponibilidad se realizan de forma coordinada con las operaciones de préstamo
+ * y devolución.</p>
+ *
+ * @author Equipo de desarrollo de Biblioteca Decroly
+ * @version 1.0
+ */
 @Getter
 @Setter
 @NoArgsConstructor

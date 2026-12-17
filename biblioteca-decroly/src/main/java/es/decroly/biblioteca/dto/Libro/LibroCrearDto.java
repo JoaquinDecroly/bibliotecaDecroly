@@ -10,9 +10,18 @@ import org.hibernate.validator.constraints.UniqueElements;
 
 import java.time.LocalDate;
 
+/**
+ * Datos recibidos para crear un libro.
+ *
+ * @param isbn ISBN de 13 cifras
+ * @param titulo título del libro
+ * @param autor autor del libro
+ * @param anioPublicacion año de publicación
+ * @param ejemplares número de ejemplares
+ * @param categoriaId identificador de la categoría
+ */
 public record LibroCrearDto(
         @NotBlank
-//        @ISBN
         @Pattern(regexp = "\\d{13}")
         String isbn,
 

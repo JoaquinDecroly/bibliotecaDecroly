@@ -20,6 +20,18 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.Optional;
 
+/**
+ * Implementación JPA de la gestión de préstamos de libros.
+ *
+ * <p>Coordina la creación y devolución de préstamos con la disponibilidad de los
+ * ejemplares, el límite de préstamos por socio y las consultas de vencimiento.
+ * Las operaciones de préstamo y devolución están protegidas por transacciones para
+ * mantener la consistencia de las entidades relacionadas.</p>
+ *
+ * @author Equipo de desarrollo de Biblioteca Decroly
+ * @version 1.0
+ * @see es.decroly.biblioteca.services.Peticiones.PeticionService
+ */
 @Service
 @RequiredArgsConstructor
 public class PeticionServiceJpa implements PeticionService {
@@ -57,61 +69,30 @@ public class PeticionServiceJpa implements PeticionService {
         return peticionRepository.findById(id);
     }
 
-//    @Override
-//    public Peticion crear(@Valid PeticionCrearDto datos) {
-//        Libro l = libroService.buscarPorId(datos.libroId());
-//        if(l != null){
-//            Peticion peticion = new Peticion();
-//            peticion.setLibro(l);
-//            peticion.setNombreSocio(datos.nombreSocio());
-//
-////            // Calcular fechaDevolucionPrevista usando diasPrestamo de application.properties
-////            if (datos.nombreSocio() != null) {
-////                peticion.setFechaDevolucionPrevista(datos.nombreSocio().plusDays(bibliotecaProperties.diasPrestamo()));
-////            }
-//
-//            for(Peticion pL : peticionRepository.findAll()){
-//                if(pL.getLibro() != null){
-//                    l = pL.getLibro();
-//                }
-//            }
-//            l.setEjemplares(l.getEjemplares() + 1);
-//
-//            return peticionRepository.save(peticion);
-//        }
-//
-//        return null;
-//    }
-
 @Override
 @Transactional
 public Peticion crear(@Valid PeticionCrearDto datos) {
 
-    // Comprobar que existe el libro (404)
     Libro libro = libroRepository.findById(datos.libroId())
             .orElseThrow(() ->
                     new RecursoNoEncontradoException("No existe el libro indicado")
             );
 
-    // Comprobar que hay ejemplares disponibles (409)
     if (libro.getDisponibles() <= 0) {
         throw new ConflictoException("No quedan ejemplares disponibles");
     }
 
-    // Contar préstamos activos del socio
     int prestamosActivos =
             peticionRepository.countByNombreSocioIgnoreCaseAndFechaDevolucionIsNull(
                     datos.nombreSocio()
             );
 
-    // Comprobar límite de préstamos (409)
     if (prestamosActivos >= bibliotecaProperties.maxPrestamos()) {
         throw new ConflictoException(
                 "El socio ha alcanzado el límite de préstamos activos"
         );
     }
 
-    // Crear el préstamo
     Peticion peticion = new Peticion();
 
     peticion.setLibro(libro);
@@ -122,7 +103,6 @@ public Peticion crear(@Valid PeticionCrearDto datos) {
     );
     peticion.setFechaDevolucion(null);
 
-    // Reducir ejemplares disponibles
     libro.setDisponibles(libro.getDisponibles() - 1);
 
     libroRepository.save(libro);
@@ -130,74 +110,10 @@ public Peticion crear(@Valid PeticionCrearDto datos) {
     return peticionRepository.save(peticion);
 }
 
-//    @Override
-//    public Peticion modificar(Long id, @Valid PeticionCrearDto datos) {
-//        Optional<Peticion> peticion = buscarPorId(id);
-//        Libro l = libroService.buscarPorId(datos.libroId());
-//
-//        if(peticion.isPresent()) {
-//            peticion.get().setLibro(l);
-//            peticion.get().setNombreSocio(datos.nombreSocio());
-//
-//            // Calcular fechaDevolucionPrevista usando diasPrestamo de application.properties
-////            if (datos.fechaPrestamo() != null) {
-////                peticion.get().setFechaDevolucionPrevista(datos.fechaPrestamo().plusDays(bibliotecaProperties.diasPrestamo()));
-////            }else{
-////                throw new ConflictoException("No existe tal petición");
-////            }
-//
-//            Peticion p = peticion.get();
-//
-//            return peticionRepository.save(p);
-//
-//        }else{
-//            throw new RecursoNoEncontradoException("No se pudo encontrar la petición definida");
-//        }
-//
-//    }
-
-//    @Override
-//    public Peticion devolver(Long id) {
-//        Optional<Peticion> peticion = peticionRepository.findById(id);
-//
-//        boolean exists = peticionRepository.existsById(id);
-//
-//        if(exists && peticion.isPresent()){
-//            Peticion p = peticion.get();
-//
-//            if(p.getFechaDevolucion() == null){
-//                p.setFechaDevolucion(LocalDate.now());
-//
-//                peticionRepository.save(p);
-//
-//                Libro l = null;
-//
-//                for(Peticion pL : peticionRepository.findAll()){
-//                    if(pL.getLibro() != null){
-//                        l = pL.getLibro();
-//                    }
-//                }
-//
-//                if(l != null){
-//                    l.setEjemplares(l.getEjemplares() - 1);
-//                }
-//
-//            }else{
-//                throw new ConflictoException("Existe un conflicto, esta petición ya finalizó el día " + p.getFechaDevolucion().getDayOfWeek() + ", de " + p.getFechaDevolucion().getMonth());
-//            }
-//
-//
-//        }else{
-//            throw new RecursoNoEncontradoException("El id insertado (" + id + "), no pertenece a ninguna petición existente");
-////            throw new PeticionIncorrectaException("Por la misma razón de arriba, pero otra excepción, nada más porque sí");
-//        }
-//    }
-
 @Override
 @Transactional
 public Peticion devolver(Long id) {
 
-    // Buscar préstamo (404)
     Peticion p = peticionRepository.findById(id)
             .orElseThrow(() ->
                     new RecursoNoEncontradoException(
@@ -205,20 +121,16 @@ public Peticion devolver(Long id) {
                     )
             );
 
-    // Comprobar que todavía está activo (409)
     if (p.getFechaDevolucion() != null) {
         throw new ConflictoException(
                 "Este préstamo ya ha sido devuelto"
         );
     }
 
-    // Registrar devolución
     p.setFechaDevolucion(LocalDate.now());
 
-    // Recuperar el libro asociado al préstamo
     Libro libro = p.getLibro();
 
-    // Aumentar ejemplares disponibles
     libro.setDisponibles(libro.getDisponibles() + 1);
 
     libroRepository.save(libro);
@@ -229,5 +141,27 @@ public Peticion devolver(Long id) {
     @Override
     public PaginaDto<Libro> listarActivosPorSocio(String socio, Pageable pageable) {
         return PaginaDto.desde(peticionRepository.librosActivosPorSocio(socio, pageable));
+    }
+
+    /**
+     * Modifica los datos principales de un préstamo existente.
+     *
+     * @param id identificador del préstamo
+     * @param datos nuevos datos
+     * @return préstamo actualizado
+     */
+    @Override
+    public Peticion modificar(Long id, @Valid PeticionCrearDto datos) {
+        Peticion peticion = peticionRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No existe el préstamo con ID: " + id));
+        Libro libro = libroRepository.findById(datos.libroId())
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No existe el libro indicado"));
+        peticion.setLibro(libro);
+        peticion.setNombreSocio(datos.nombreSocio());
+        peticion.setFechaDevolucionPrevista(
+                peticion.getFechaPrestamo().plusDays(bibliotecaProperties.diasPrestamo()));
+        return peticionRepository.save(peticion);
     }
 }

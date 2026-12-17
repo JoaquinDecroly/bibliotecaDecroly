@@ -11,12 +11,19 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 
+/**
+ * Repositorio JPA para el acceso persistente a préstamos.
+ *
+ * <p>Incluye consultas de préstamos activos y vencidos, conteos por libro y socio,
+ * y obtención paginada de libros activos asociados a un socio.</p>
+ *
+ * @author Equipo de desarrollo de Biblioteca Decroly
+ * @version 1.0
+ */
 public interface PeticionRepository extends JpaRepository<Peticion, Long> {
 
-    // Préstamos activos
     Page<Peticion> findByFechaDevolucionIsNull(Pageable pageable);
 
-    // Préstamos vencidos
     @Query("""
         SELECT p
         FROM Peticion p
@@ -26,7 +33,6 @@ public interface PeticionRepository extends JpaRepository<Peticion, Long> {
     Page<Peticion> findPeticionesVencidas(
             @Param("fecha") LocalDate fecha, Pageable pageable);
 
-    // Contar préstamos activos de un libro
     @Query("""
         SELECT COUNT(p)
         FROM Peticion p
@@ -36,7 +42,6 @@ public interface PeticionRepository extends JpaRepository<Peticion, Long> {
     int contarPrestamosActivosPorLibro(
             @Param("libroId") Long libroId);
 
-    // Contar préstamos activos de un socio
     int countByNombreSocioIgnoreCaseAndFechaDevolucionIsNull(
             String nombreSocio);
 

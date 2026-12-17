@@ -23,14 +23,17 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-// ================== AUXILIARES ==================
-// @RestController -> Clase que devuelve JSON
-// @RequiredArgsConstructor -> Lombok crea el constructor con los atributos final (inyección por constructor)
-// @PathVariable   -> Valor de la ruta      -> /categorias/{id}
-// @RequestParam   -> Valor tras el ?       -> /libros?autor=Ana
-// @RequestBody    -> JSON del body a objeto Java (POST/PUT/PATCH)
-// @ResponseStatus -> Fija el código HTTP de respuesta
-
+/**
+ * Controlador REST encargado de la API de categorías.
+ *
+ * <p>Expone operaciones para listar, buscar, crear, modificar y eliminar categorías,
+ * así como para consultar sus libros y trasladarlos a otra categoría. Los datos
+ * recibidos se validan con Jakarta Validation y las operaciones siguen las reglas
+ * de dominio implementadas por {@code CategoriaService}.</p>
+ *
+ * @author Equipo de desarrollo de Biblioteca Decroly
+ * @version 1.0
+ */
 @Tag(name = "Categorías", description = "Gestión de categorías")
 @RequestMapping("api/categorias")
 @RestController
@@ -41,25 +44,12 @@ public class CategoriaRestController {
     /** Servicio de libros para obtener los libros de una categoría */
     private final LibroService libroService;
 
-    // ================== ENDPOINTS CATEGORÍAS ==================
-    // Ruta base: /api/categorias
-
-    // GET    /api/categorias              -> Lista TODAS las categorías
-    // GET    /api/categorias/{id}         -> Obtiene UNA categoría por id   | @PathVariable id
-    // GET    /api/categorias/{id}/libros  -> Lista los libros de una categoría | @PathVariable id
-    // POST   /api/categorias              -> CREA una categoría             | @RequestBody CategoriaPeticionDto
-    // PUT    /api/categorias/{id}         -> MODIFICA una categoría por id  | @PathVariable + @RequestBody
-    // DELETE /api/categorias/{id}         -> BORRA una categoría por id     | @PathVariable id
-
-    // Respuestas: 200 -> OK | 201 -> Creado | 204 -> Borrado | 400 -> Datos no válidos | 404 -> No encontrado | 409 -> Nombre repetido
-
     /**
      * Endpoint para listar todas las categorías del sistema.
      * GET /api/categorias
      *
      * @return Lista completa de categorías
      */
-    //----GET PARA OBTENER TODAS LAS CATEGORÍAS-----
     @Operation(summary = "Listar todas las categorías")
     @ApiResponse(responseCode = "200", description = "Esta es la colección de categorías")
     @GetMapping
@@ -74,7 +64,6 @@ public class CategoriaRestController {
      * @param id Identificador de la categoría
      * @return Categoría encontrada
      */
-    //----GET PARA OBTENER CATEGORÍA POR ID----
     @Operation(summary = "Obtener una categoría por id")
     @ApiResponse(responseCode = "200", description = "Categoría encontrada")
     @ApiResponse(responseCode = "404", description = "Categoría no encontrada",
@@ -91,7 +80,6 @@ public class CategoriaRestController {
      * @param id Identificador de la categoría
      * @return Lista de libros de la categoría
      */
-    //----GET PARA OBTENER TODOS LIBROS POR CATEGORIA-----
     @Operation(summary = "Obtener libros por categoría")
     @ApiResponse(responseCode = "200", description = "Libros de la categoría (lista vacía si no tiene ninguno)")
     @ApiResponse(responseCode = "404", description = "Categoría no encontrada",
@@ -118,7 +106,6 @@ public class CategoriaRestController {
      * @param dto DTO con los datos de la categoría a crear
      * @return Categoría creada
      */
-    //-----POST PARA AÑADIR CATEGORIA-----
     @Operation(summary = "Añadir una categoría")
     @ApiResponse(responseCode = "201", description = "Categoría añadida exitosamente")
     @ApiResponse(responseCode = "400", description = "Datos no válidos (nombre vacío o de más de 50 caracteres)",
@@ -139,7 +126,6 @@ public class CategoriaRestController {
      * @param dto DTO con los nuevos datos de la categoría
      * @return Categoría modificada
      */
-    //----PUT PARA MODIFICAR CATEGORIA POR ID----
     @Operation(summary = "Modificar una categoría por id")
     @ApiResponse(responseCode = "200", description = "Categoría encontrada y modificada exitosamente")
     @ApiResponse(responseCode = "400", description = "Datos no válidos (nombre vacío o de más de 50 caracteres)",
@@ -159,7 +145,6 @@ public class CategoriaRestController {
      *
      * @param id Identificador de la categoría a eliminar
      */
-    //----DELETE PARA BORRAR CATEGORIA POR ID----
     @Operation(summary = "Borrar una categoría por id")
     @ApiResponse(responseCode = "204", description = "Categoría encontrada y suprimida")
     @ApiResponse(responseCode = "404", description = "Categoría no encontrada, y por ende, no suprimida",
@@ -172,27 +157,6 @@ public class CategoriaRestController {
 
 
     
-    //--------------------EXTRA----------------------------
-        //-------TRASLADO DE CATEGORIAS-------
-//    @Operation(summary = "Trasladar uno o todos los libros de una categoría a otra")
-//    @ApiResponse(responseCode = "200", description = "Libros trasladados correctamente")
-//    @ApiResponse(responseCode = "400", description = "Petición incorrecta",
-//            content = @Content(mediaType = "application/problem+json",
-//                    schema = @Schema(implementation = ProblemDetail.class)))
-//    @ApiResponse(responseCode = "404", description = "Categoría o libro no encontrado",
-//            content = @Content(mediaType = "application/problem+json",
-//                    schema = @Schema(implementation = ProblemDetail.class)))
-//    @PutMapping("/trasladar")
-//    public int trasladar(
-//            @RequestParam Long origen,
-//            @RequestParam Long destino,
-//            @RequestParam(defaultValue = "false") boolean todos,
-//            @RequestParam(required = false) Long idLibro) {
-//
-//        return categoriaService.trasladar(origen, destino, todos, idLibro);
-//    }
-
-    //--------BUSCAR CATEGORIA POR NOMBRE O DESCRIPCIÓN-------
     @Operation(summary = "Buscar categorías por nombre o descripción")
     @ApiResponse(responseCode = "200", description = "Categorías encontradas")
     @GetMapping("/buscar")
@@ -201,7 +165,25 @@ public class CategoriaRestController {
         return categoriaService.buscarNombreODescripcion(texto, pageable);
     }
 
-    //-------AUXILIAR---------
+    /**
+     * Traslada uno o todos los libros entre categorías.
+     *
+     * @param origen identificador de la categoría de origen
+     * @param destino identificador de la categoría de destino
+     * @param todos indica si se trasladan todos los libros
+     * @param idLibro identificador del libro individual
+     * @return número de libros trasladados
+     */
+    @Operation(summary = "Trasladar libros entre categorías")
+    @PutMapping("/trasladar")
+    public int trasladar(
+            @RequestParam Long origen,
+            @RequestParam Long destino,
+            @RequestParam(defaultValue = "false") boolean todos,
+            @RequestParam(required = false) Long idLibro) {
+        return categoriaService.trasladar(origen, destino, todos, idLibro);
+    }
+
     private LibroRespuestaDto convertirADto(Libro l) {
 
         return new LibroRespuestaDto(

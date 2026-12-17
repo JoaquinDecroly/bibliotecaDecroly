@@ -5,6 +5,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Datos recibidos para crear o modificar un préstamo.
+ */
 public record PeticionCrearDto(
 
         @NotNull(message = "El libro es obligatorio")

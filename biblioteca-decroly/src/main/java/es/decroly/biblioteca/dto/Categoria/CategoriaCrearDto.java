@@ -6,6 +6,12 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.*;
 import org.hibernate.validator.constraints.UniqueElements;
 
+/**
+ * Datos recibidos para crear o modificar una categoría.
+ *
+ * @param nombre nombre de la categoría
+ * @param descripcion descripción opcional
+ */
 public record CategoriaCrearDto(
         @NotBlank(message = "El nombre es obligatorio")
         @Size(max = 50, message = "El nombre debe tener 50 caracteres como máximo")

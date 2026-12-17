@@ -8,11 +8,17 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport;
 import static org.springframework.data.web.config.EnableSpringDataWebSupport.PageSerializationMode.VIA_DTO;
 
 /**
- * Configura la información general que se muestra en la documentación OpenAPI
- * de la API de Biblioteca Decroly.
+ * Configuración de la documentación OpenAPI de la API.
+ *
+ * <p>Define los metadatos generales publicados en Swagger y configura la
+ * paginación de Spring Data para representar las respuestas mediante DTOs. La
+ * documentación facilita la exploración y prueba de los endpoints REST.</p>
+ *
+ * @author Equipo de desarrollo de Biblioteca Decroly
+ * @version 1.0
  */
 @Configuration
-@OpenAPIDefinition(info = @Info( //-----DESCRIPCIÓN SWAGGER-----
+@OpenAPIDefinition(info = @Info(
         title = "Biblioteca Decroly",
         version = "1.0.0",
         description = "API para gestionar categorías y libros",

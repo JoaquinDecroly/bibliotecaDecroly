@@ -71,6 +71,14 @@ public interface CategoriaService {
 
     PaginaDto<Categoria> buscarNombreODescripcion(String texto, Pageable pageable);
 
-//    @Transactional
-//    int trasladar(Long origen, Long destino, boolean todos, Long idLibro);
+    /**
+     * Traslada uno o todos los libros entre dos categorías.
+     *
+     * @param origen categoría de origen
+     * @param destino categoría de destino
+     * @param todos indica si se trasladan todos los libros
+     * @param idLibro identificador del libro individual
+     * @return número de libros trasladados
+     */
+    int trasladar(Long origen, Long destino, boolean todos, Long idLibro);
 }

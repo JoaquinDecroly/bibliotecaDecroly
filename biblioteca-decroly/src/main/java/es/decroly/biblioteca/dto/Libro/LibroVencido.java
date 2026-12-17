@@ -5,6 +5,9 @@ import jakarta.persistence.Id;
 import jakarta.validation.constraints.*;
 import org.hibernate.validator.constraints.UniqueElements;
 
+/**
+ * DTO para representar un libro con préstamo vencido.
+ */
 public record LibroVencido(
         @Id
         @NotNull

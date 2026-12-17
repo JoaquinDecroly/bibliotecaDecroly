@@ -22,8 +22,16 @@ public interface PeticionService {
 
     Optional<Peticion> buscarPorId(Long id);
     Peticion crear(PeticionCrearDto datos);
-//    Peticion modificar(Long id, PeticionCrearDto datos);
     Peticion devolver(Long id);
 
     PaginaDto<Libro> listarActivosPorSocio(String socio, Pageable pageable);
+
+    /**
+     * Modifica un préstamo existente.
+     *
+     * @param id identificador del préstamo
+     * @param datos nuevos datos del préstamo
+     * @return préstamo modificado
+     */
+    Peticion modificar(Long id, PeticionCrearDto datos);
 }

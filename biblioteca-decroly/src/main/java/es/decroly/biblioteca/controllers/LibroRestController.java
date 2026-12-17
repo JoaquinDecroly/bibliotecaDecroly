@@ -21,16 +21,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
-// ================== AUXILIARES ==================
-// @RestController -> Clase que devuelve JSON
-// @RequiredArgsConstructor -> Lombok crea el constructor con los atributos final (inyección por constructor)
-// @PathVariable   -> Valor de la ruta      -> /libros/{id}
-// @RequestParam   -> Valor tras el ?       -> /libros?autor=Ana
-// @RequestBody    -> JSON del body a objeto Java (POST/PUT/PATCH)
-// @ResponseStatus -> Fija el código HTTP de respuesta
-
+/**
+ * Controlador REST encargado de la API de libros.
+ *
+ * <p>Expone operaciones paginadas y filtros por autor, texto y categoría. También
+ * gestiona la creación, modificación y eliminación de libros y transforma las
+ * entidades en DTOs adecuados para las respuestas HTTP.</p>
+ *
+ * @author Equipo de desarrollo de Biblioteca Decroly
+ * @version 1.0
+ */
 @Tag(name = "Libros", description = "Gestión de libros")
 @RequestMapping("api/libros")
 @RestController
@@ -39,25 +39,12 @@ public class LibroRestController {
     /** Servicio de libros para la lógica de negocio */
     private final LibroService libroService;
 
-    // ================== ENDPOINTS LIBROS ==================
-    // Ruta base: /api/libros
-
-    // GET    /api/libros                -> Lista TODOS los libros; con ?autor= filtra por autor | @RequestParam autor
-    // GET    /api/libros/disponibles    -> Lista libros DISPONIBLES
-    // GET    /api/libros/{id}           -> Obtiene UN libro por id       | @PathVariable id
-    // POST   /api/libros                -> CREA un libro                 | @RequestBody LibroPeticionDto
-    // PUT    /api/libros/{id}           -> MODIFICA un libro por id      | @PathVariable + @RequestBody
-    // DELETE /api/libros/{id}           -> BORRA un libro por id         | @PathVariable id
-
-    // Respuestas: 200 -> OK | 201 -> Creado | 204 -> Borrado | 400 -> Datos no válidos | 404 -> No encontrado | 409 -> ISBN repetido
-
     /**
      * Endpoint para listar los libros con algún ejemplar disponible.
      * GET /api/libros/disponibles
      *
      * @return Lista de libros disponibles
      */
-    //----GET PARA OBTENER TODOS LOS LIBROS DISPONIBLES-----
     @Operation(summary = "Listar libros disponibles")
     @ApiResponse(responseCode = "200", description = "Libros con algún ejemplar disponible")
     @GetMapping("/disponibles")
@@ -89,37 +76,6 @@ public class LibroRestController {
      * @param categoriaId ID de la categoría (opcional)
      * @return Lista de libros
      */
-    //----GET PARA OBTENER TODOS LOS LIBROS (O LOS DE UN AUTOR)-------
-//    @Operation(summary = "Listar todos los libros",
-//            description = "Con ?autor= filtra por autor (contiene, sin distinguir mayúsculas)")
-//    @ApiResponse(responseCode = "200", description = "Mostrando los libros de la colección")
-//    @GetMapping
-//    public Page<Libro> listarLibros(
-//            @Parameter(description = "Texto que debe contener el autor", example = "king")
-//            @RequestParam(required = false) String autor,
-//            @RequestParam(required = false) String texto,
-//            @RequestParam(required = false) Long categoriaId,
-//            @PageableDefault(size = 10, sort = "titulo" ) Pageable pageable) {
-//
-//        // Filtro por autor
-//        if (autor != null && !autor.isBlank()) {
-//            return libroService.listarLibrosDeAutor(autor, pageable);
-//        }
-//
-//        // Filtro por texto
-//        if (texto != null && !texto.isBlank()) {
-//            return libroService.listarLibrosPorTexto(texto, pageable);
-//        }
-//
-//        // Filtro por categoría
-//        if (categoriaId != null && categoriaId > 0) {
-//            return libroService.listarLibrosPorCategoriaId(categoriaId, pageable);
-//        }
-//
-//        // Sin filtros: listar todos
-//        return libroService.listarTodos(pageable);
-//    }
-
     @GetMapping
     public PaginaDto<LibroRespuestaDto> listarLibros(
             @RequestParam(required = false) String autor,
@@ -158,7 +114,6 @@ public class LibroRestController {
      * @param id Identificador del libro
      * @return Libro encontrado
      */
-    //----GET PARA OBTENER UN LIBRO POR ID-----
     @Operation(summary = "Obtener un Libro por id")
     @ApiResponse(responseCode = "200", description = "Libro encontrado")
     @ApiResponse(responseCode = "404", description = "Libro no encontrado",
@@ -175,7 +130,6 @@ public class LibroRestController {
      * @param dto DTO con los datos del libro a crear
      * @return Libro creado
      */
-    //---POST PARA CREAR UN LIBRO----
     @Operation(summary = "Añadir un libro")
     @ApiResponse(responseCode = "201", description = "Libro añadido exitosamente")
     @ApiResponse(responseCode = "400", description = "Datos no válidos (ISBN sin 13 cifras, falta título o autor, ejemplares menor que 1 o categoría que no existe)",
@@ -197,7 +151,6 @@ public class LibroRestController {
      * @param dto DTO con los nuevos datos del libro
      * @return Libro modificado
      */
-    //-----PUT PARA MODIFICAR UN LIBRO POR ID-----
     @Operation(summary = "Modificar un Libro por id")
     @ApiResponse(responseCode = "200", description = "Libro encontrado y modificado exitosamente")
     @ApiResponse(responseCode = "400", description = "Datos no válidos (ISBN sin 13 cifras, falta título o autor, ejemplares menor que 1 o categoría que no existe)",
@@ -218,7 +171,6 @@ public class LibroRestController {
      *
      * @param id Identificador del libro a eliminar
      */
-    //------DELETE PARA BORRAR LIBRO POR ID-----
     @Operation(summary = "Borrar un Libro por id")
     @ApiResponse(responseCode = "204", description = "Libro encontrado y eliminado exitosamente")
     @ApiResponse(responseCode = "404", description = "Libro no encontrado, y por ende, no eliminado",
@@ -229,7 +181,6 @@ public class LibroRestController {
         libroService.eliminar(id);
     }
 
-    //-------AUXILIAR---------
     private LibroRespuestaDto convertirADto(Libro l) {
 
         return new LibroRespuestaDto(

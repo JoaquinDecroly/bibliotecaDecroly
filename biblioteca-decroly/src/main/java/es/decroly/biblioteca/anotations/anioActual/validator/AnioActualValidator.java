@@ -6,6 +6,9 @@ import es.decroly.biblioteca.anotations.anioActual.AnioActual;
 
 import java.time.LocalDate;
 
+/**
+ * Validador de la restricción de año de publicación.
+ */
 public class AnioActualValidator implements ConstraintValidator<AnioActual, Integer> {
 
     @Override

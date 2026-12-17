@@ -10,10 +10,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// ================== AUXILIARES ==================
-// @RestController -> Clase que devuelve JSON
-// @RequiredArgsConstructor -> Lombok crea el constructor con los atributos final (inyección por constructor)
-
+/**
+ * Controlador REST con la información general de la biblioteca.
+ */
 @Tag(name = "Biblioteca", description = "Información general de la biblioteca")
 @RequestMapping("api/biblioteca")
 @RestController
@@ -22,20 +21,12 @@ public class BibliotecaRestController {
     /** Servicio con la información de la biblioteca */
     private final BibliotecaService bibliotecaService;
 
-    // ================== ENDPOINTS BIBLIOTECA ==================
-    // Ruta base: /api/biblioteca
-
-    // GET    /api/biblioteca/info   -> Nombre, máximo de préstamos y días de préstamo configurados
-
-    // Respuestas: 200 -> OK
-
     /**
      * Endpoint para obtener la información general de la biblioteca.
      * GET /api/biblioteca/info
      *
      * @return Nombre de la biblioteca, máximo de préstamos y días de préstamo
      */
-    //----GET PARA OBTENER LA INFORMACIÓN DE LA BIBLIOTECA-----
     @Operation(summary = "Información de la biblioteca",
             description = "Devuelve el nombre de la biblioteca, el máximo de préstamos y los días de préstamo configurados")
     @ApiResponse(responseCode = "200", description = "Información de la biblioteca")

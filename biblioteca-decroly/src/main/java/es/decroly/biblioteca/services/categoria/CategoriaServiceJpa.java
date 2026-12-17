@@ -10,11 +10,24 @@ import es.decroly.biblioteca.exceptions.RecursoNoEncontradoException;
 import es.decroly.biblioteca.repositories.CategoriaRepository;
 import es.decroly.biblioteca.repositories.LibroRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * Implementación JPA de las operaciones de gestión de categorías.
+ *
+ * <p>Valida los datos recibidos, delega las consultas y modificaciones en los
+ * repositorios JPA y aplica las reglas de integridad propias del dominio. Impide
+ * crear nombres duplicados, eliminar categorías con libros asociados y trasladar
+ * libros a una categoría inválida.</p>
+ *
+ * @author Equipo de desarrollo de Biblioteca Decroly
+ * @version 1.0
+ * @see es.decroly.biblioteca.services.categoria.CategoriaService
+ */
 @Service
 @RequiredArgsConstructor
 public class CategoriaServiceJpa implements CategoriaService{
@@ -45,25 +58,10 @@ public class CategoriaServiceJpa implements CategoriaService{
     
     
 
-//    @Override
-//    public Categoria crear(CategoriaCrearDto categoria) {
-//        boolean exist = categoriaRepository.findAll().contains(categoria);
-//        
-//        if(!exist){
-//            Categoria cat = new Categoria();
-//            cat.setNombre(categoria.nombre());
-//            cat.setDescripcion(categoria.descripcion());
-//
-//            return categoriaRepository.save(cat);
-//        }else{
-//            throw new ConflictoException("Esta categoría ya existe");
-//        }
-//    }
     @Override
     public Categoria crear(CategoriaCrearDto categoria) {
         validarCategoria(categoria);
 
-        // Comprobar nombre repetido ignorando mayúsculas
         if (categoriaRepository.existsByNombreIgnoreCase(categoria.nombre())) {
             throw new ConflictoException("Esta categoría ya existe");
         }
@@ -139,61 +137,57 @@ public class CategoriaServiceJpa implements CategoriaService{
     }
 
 
-    //-----------------------EXTRA------------------------
-//    @Transactional
-//    @Override
-//    public int trasladar(Long origen, Long destino, boolean todos, Long idLibro) {
-//
-//        Categoria catOrigen = categoriaRepository.findById(origen)
-//                .orElseThrow(() -> new RecursoNoEncontradoException(
-//                        "No existe la categoría de origen: " + origen));
-//
-//        Categoria catDestino = categoriaRepository.findById(destino)
-//                .orElseThrow(() -> new RecursoNoEncontradoException(
-//                        "No existe la categoría de destino: " + destino));
-//
-//        if (origen.equals(destino)) {
-//            throw new PeticionIncorrectaException(
-//                    "La categoría de origen y destino no pueden ser iguales");
-//        }
-//
-//        List<Libro> librosOrigen = libroRepository.findByCategoria_Id(origen);
-//
-//        if (librosOrigen.isEmpty()) {
-//            throw new PeticionIncorrectaException(
-//                    "La categoría de origen no contiene libros");
-//        }
-//
-//        // Trasladar todos los libros
-//        if (todos) {
-//
-//            for (Libro libro : librosOrigen) {
-//                libro.setCategoria(catDestino);
-//                libroRepository.save(libro);
-//            }
-//
-//            return librosOrigen.size();
-//        }
-//
-//        // Trasladar solamente un libro
-//        if (idLibro == null) {
-//            throw new PeticionIncorrectaException(
-//                    "Debes indicar el ID del libro que deseas trasladar");
-//        }
-//
-//        Libro libroSeleccionado = libroRepository.findById(idLibro)
-//                .orElseThrow(() -> new RecursoNoEncontradoException(
-//                        "No existe el libro con ID: " + idLibro));
-//
-//        if (!libroSeleccionado.getCategoria().getId().equals(origen)) {
-//            throw new PeticionIncorrectaException(
-//                    "El libro indicado no pertenece a la categoría de origen");
-//        }
-//
-//        libroSeleccionado.setCategoria(catDestino);
-//        libroRepository.save(libroSeleccionado);
-//
-//        return 1;
-//    }
-//
+    /**
+     * Traslada libros desde una categoría a otra.
+     *
+     * @param origen identificador de la categoría de origen
+     * @param destino identificador de la categoría de destino
+     * @param todos true para trasladar todos los libros
+     * @param idLibro identificador del libro individual, si todos es false
+     * @return número de libros trasladados
+     */
+    @Override
+    @Transactional
+    public int trasladar(Long origen, Long destino, boolean todos, Long idLibro) {
+        categoriaRepository.findById(origen)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No existe la categoría de origen: " + origen));
+        Categoria catDestino = categoriaRepository.findById(destino)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No existe la categoría de destino: " + destino));
+
+        if (origen.equals(destino)) {
+            throw new PeticionIncorrectaException(
+                    "La categoría de origen y destino no pueden ser iguales");
+        }
+
+        if (todos) {
+            List<Libro> librosOrigen = libroRepository.findAllByCategoriaId(origen);
+            if (librosOrigen.isEmpty()) {
+                throw new PeticionIncorrectaException(
+                        "La categoría de origen no contiene libros");
+            }
+            for (Libro libro : librosOrigen) {
+                libro.setCategoria(catDestino);
+            }
+            libroRepository.saveAll(librosOrigen);
+            return librosOrigen.size();
+        }
+
+        if (idLibro == null) {
+            throw new PeticionIncorrectaException(
+                    "Debes indicar el ID del libro que deseas trasladar");
+        }
+        Libro libro = libroRepository.findById(idLibro)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No existe el libro con ID: " + idLibro));
+        if (libro.getCategoria() == null
+                || !libro.getCategoria().getId().equals(origen)) {
+            throw new PeticionIncorrectaException(
+                    "El libro indicado no pertenece a la categoría de origen");
+        }
+        libro.setCategoria(catDestino);
+        libroRepository.save(libro);
+        return 1;
+    }
 }

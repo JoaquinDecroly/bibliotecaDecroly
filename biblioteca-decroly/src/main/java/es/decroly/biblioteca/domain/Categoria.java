@@ -13,6 +13,16 @@ import org.hibernate.validator.constraints.UniqueElements;
  * Clase que representa una categoría de libros en el sistema de biblioteca.
  * Las categorías permiten clasificar y organizar los libros por temas o géneros.
  */
+/**
+ * Entidad JPA que representa una categoría temática de libros.
+ *
+ * <p>Una categoría identifica la clasificación a la que pertenecen uno o varios
+ * libros y almacena un nombre único junto con una descripción opcional. La
+ * persistencia se realiza sobre la tabla {@code categorias}.</p>
+ *
+ * @author Equipo de desarrollo de Biblioteca Decroly
+ * @version 1.0
+ */
 @Getter
 @Setter
 @NoArgsConstructor

@@ -2,6 +2,9 @@ package es.decroly.biblioteca.dto.Peticiones;
 
 import java.time.LocalDate;
 
+/**
+ * DTO utilizado para devolver la información de un préstamo.
+ */
 public record PeticionDto(
 
         Long id,

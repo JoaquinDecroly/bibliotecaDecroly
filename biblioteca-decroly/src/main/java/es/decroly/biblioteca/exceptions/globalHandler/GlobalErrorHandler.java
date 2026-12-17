@@ -16,42 +16,18 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Manejador global de excepciones para la aplicación.
- * Anotado con @RestControllerAdvice para interceptar excepciones en todos los controladores REST.
- * Convierte las excepciones personalizadas en respuestas HTTP con formato ProblemDetail (RFC 7807).
+ * Manejador global de excepciones de los controladores REST.
+ *
+ * <p>Intercepta errores de dominio, validación e integridad y los transforma en
+ * respuestas HTTP con formato {@link org.springframework.http.ProblemDetail},
+ * siguiendo el estándar RFC 7807. Cada tipo de error recibe un código y título
+ * coherentes con su significado.</p>
+ *
+ * @author Equipo de desarrollo de Biblioteca Decroly
+ * @version 1.0
  */
 @RestControllerAdvice
-    public class GlobalErrorHandler {
-
-//    /**
-//     * Maneja las excepciones de tipo NotFoundException.
-//     * Devuelve un ProblemDetail con estado HTTP 404 Not Found.
-//     *
-//     * @param e Excepción de recurso no encontrado
-//     * @return ProblemDetail con el detalle del error
-//     */
-//    //----HANDLER ERROR RECURSO NO ENCONTRADO----
-//    @ExceptionHandler(NotFoundException.class)
-//        public ProblemDetail notFound(NotFoundException e){
-//            ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
-//                problem.setTitle("Recurso no encontrado");
-//            return problem;
-//        }
-//
-//    /**
-//     * Maneja las excepciones de tipo BadRequestException.
-//     * Devuelve un ProblemDetail con estado HTTP 400 Bad Request.
-//     *
-//     * @param e Excepción de petición incorrecta
-//     * @return ProblemDetail con el detalle del error
-//     */
-//    //-----HANDLER ERROR MALA PETICIÓN------
-//    @ExceptionHandler(BadRequestException.class)
-//        public ProblemDetail badRequest(BadRequestException e){
-//            ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
-//                problem.setTitle("Petición errónea");
-//            return problem;
-//        }
+public class GlobalErrorHandler {
 
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ProblemDetail noEncontrado(RecursoNoEncontradoException ex) {
@@ -108,14 +84,4 @@ import java.util.Map;
         return problema;
     }
 
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    public ProblemDetail handleDataIntegrityViolation(
-            DataIntegrityViolationException ex) {
-        ProblemDetail problema = ProblemDetail.forStatusAndDetail(
-                HttpStatus.CONFLICT,
-                "La operación no se puede realizar porque incumple una restricción de integridad."
-        );
-        problema.setTitle("Conflicto de integridad");
-        return problema;
-    }
 }
