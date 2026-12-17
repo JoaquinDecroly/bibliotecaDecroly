@@ -1,0 +1,25 @@
+$kind: http-request
+description: "Esperado: 404. categoriaInexistenteId debe ser un ID que no exista."
+url: ""
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "isbn": "9781111111111",
+      "titulo": "Libro con categoría inexistente",
+      "autor": "Autor de prueba",
+      "anioPublicacion": 2020,
+      "ejemplares": 2,
+      "categoriaId": "{{categoriaInexistenteId}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 404', function () {
+          pm.response.to.have.status(404);
+      });
+    language: text/javascript
+order: 3000

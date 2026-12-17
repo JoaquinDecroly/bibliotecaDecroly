@@ -1,0 +1,21 @@
+$kind: http-request
+description: "Esperado: 400. El nombre está vacío."
+url: ""
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "",
+      "descripcion": "Categoría para prueba de validación"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 400', function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 2000

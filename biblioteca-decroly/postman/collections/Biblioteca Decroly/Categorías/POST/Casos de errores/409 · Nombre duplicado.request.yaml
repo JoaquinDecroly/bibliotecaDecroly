@@ -1,0 +1,21 @@
+$kind: http-request
+description: "Esperado: 409. nombreCategoriaDuplicado debe coincidir con una categoría existente."
+url: ""
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "{{nombreCategoriaDuplicado}}",
+      "descripcion": "Prueba de nombre duplicado"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 409', function () {
+          pm.response.to.have.status(409);
+      });
+    language: text/javascript
+order: 3000

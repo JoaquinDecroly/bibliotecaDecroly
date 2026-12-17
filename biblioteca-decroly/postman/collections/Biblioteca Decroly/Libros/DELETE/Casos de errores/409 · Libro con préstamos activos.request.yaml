@@ -1,0 +1,12 @@
+$kind: http-request
+description: "Esperado: 409. libroConPrestamosId debe identificar un libro que tenga al menos un préstamo activo."
+url: ""
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 409', function () {
+          pm.response.to.have.status(409);
+      });
+    language: text/javascript
+order: 2000

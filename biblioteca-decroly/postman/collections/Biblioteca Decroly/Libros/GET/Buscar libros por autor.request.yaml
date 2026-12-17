@@ -1,0 +1,25 @@
+$kind: http-request
+description: Filtro por autor; puede combinarse con paginación.
+url: ?autor=garcía&pagina=0&tamano=5&orden=titulo
+method: GET
+queryParams:
+  - key: autor
+    value: garcía
+    description: Busca por coincidencia de autor.
+  - key: pagina
+    value: "0"
+    description: Primera página.
+  - key: tamano
+    value: "5"
+    description: Elementos por página.
+  - key: orden
+    value: titulo
+    description: Ordenación.
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 200', function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 3000

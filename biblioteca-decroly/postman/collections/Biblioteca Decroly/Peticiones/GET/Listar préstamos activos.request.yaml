@@ -1,0 +1,22 @@
+$kind: http-request
+description: Devuelve únicamente préstamos activos.
+url: ?activos=true&pagina=0&tamano=5
+method: GET
+queryParams:
+  - key: activos
+    value: "true"
+    description: Filtra los préstamos que todavía no se han devuelto.
+  - key: pagina
+    value: "0"
+    description: Primera página.
+  - key: tamano
+    value: "5"
+    description: Elementos por página.
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 200', function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 3000

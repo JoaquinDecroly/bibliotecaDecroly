@@ -1,0 +1,25 @@
+$kind: http-request
+description: "Esperado: 409. Configura isbnDuplicado con un ISBN que ya exista en la base de datos."
+url: ""
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "isbn": "{{isbnDuplicado}}",
+      "titulo": "Libro con ISBN repetido",
+      "autor": "Autor de prueba",
+      "anioPublicacion": 2020,
+      "ejemplares": 2,
+      "categoriaId": "{{categoriaId}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 409', function () {
+          pm.response.to.have.status(409);
+      });
+    language: text/javascript
+order: 2000

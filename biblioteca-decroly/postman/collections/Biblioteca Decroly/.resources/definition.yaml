@@ -1,13 +1,22 @@
 $kind: collection
-id: cc60a86c-0863-44f5-9fe8-dc4e85bdfbb8
-name: Biblioteca Decroly
-description: |-
-  Colección de endpoints REST para gestionar categorías y libros.
-
-  Ejecútala entera con el Runner y en orden: guarda en variables el id de la categoría y del libro creados, los usa en las peticiones siguientes y los borra al final, así que se puede repetir sin reiniciar la aplicación.
+description: Colección Postman para la API Biblioteca Decroly. Incluye consultas GET y casos de error indicados en el enunciado de Fase 2. Antes de ejecutar, revisa las variables y los datos de prueba de tu base de datos.
 variables:
   baseUrl: http://localhost:8080
-  categoriaId: "1"
   libroId: "1"
-  autor: tolkien
-  idInexistente: "999999"
+  categoriaId: "1"
+  prestamoId: "1"
+  libroInexistenteId: "999999"
+  categoriaInexistenteId: "999999"
+  prestamoInexistenteId: "999999"
+  libroConPrestamosId: "1"
+  categoriaConLibrosId: "1"
+  libroSinDisponiblesId: "1"
+  libroDisponibleId: "1"
+  prestamoYaDevueltoId: "1"
+  isbnNuevo: "9781111111128"
+  isbnDuplicado: "9780132350884"
+  isbnLibroConPrestamos: "9780132350884"
+  nombreCategoriaNueva: Categoría Postman nueva
+  nombreCategoriaDuplicado: Ciencia ficción
+  nombreCategoriaMasDe50Caracteres: Esta categoría tiene un nombre deliberadamente superior a cincuenta caracteres
+  socioConMaxPrestamos: Lucía Pérez

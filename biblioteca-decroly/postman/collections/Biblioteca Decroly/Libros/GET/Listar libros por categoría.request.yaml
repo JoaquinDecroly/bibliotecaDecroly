@@ -1,0 +1,25 @@
+$kind: http-request
+description: Filtra libros por categoría.
+url: ?categoriaId={{categoriaId}}&pagina=0&tamano=5&orden=titulo
+method: GET
+queryParams:
+  - key: categoriaId
+    value: "{{categoriaId}}"
+    description: ID de la categoría.
+  - key: pagina
+    value: "0"
+    description: Primera página.
+  - key: tamano
+    value: "5"
+    description: Elementos por página.
+  - key: orden
+    value: titulo
+    description: Ordenación.
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 200', function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 5000

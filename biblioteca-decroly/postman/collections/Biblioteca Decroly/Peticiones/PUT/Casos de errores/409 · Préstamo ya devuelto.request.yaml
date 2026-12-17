@@ -1,0 +1,12 @@
+$kind: http-request
+description: "Esperado: 409. prestamoYaDevueltoId debe identificar un préstamo que ya tenga fechaDevolucion."
+url: ""
+method: PUT
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 409', function () {
+          pm.response.to.have.status(409);
+      });
+    language: text/javascript
+order: 2000

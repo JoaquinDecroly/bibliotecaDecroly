@@ -1,0 +1,25 @@
+$kind: http-request
+description: "Esperado: 400. El PDF exige validación Bean Validation y ProblemDetail con la propiedad errores."
+url: ""
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "isbn": "123",
+      "titulo": "",
+      "autor": "",
+      "anioPublicacion": 2020,
+      "ejemplares": 1,
+      "categoriaId": "{{categoriaId}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 400', function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 1000

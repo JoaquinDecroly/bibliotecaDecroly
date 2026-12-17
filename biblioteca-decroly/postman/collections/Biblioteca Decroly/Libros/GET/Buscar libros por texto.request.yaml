@@ -1,0 +1,25 @@
+$kind: http-request
+description: Búsqueda textual en título y/o autor.
+url: ?texto=garcía&pagina=0&tamano=5&orden=titulo
+method: GET
+queryParams:
+  - key: texto
+    value: garcía
+    description: Busca texto en título o autor.
+  - key: pagina
+    value: "0"
+    description: Primera página.
+  - key: tamano
+    value: "5"
+    description: Elementos por página.
+  - key: orden
+    value: titulo
+    description: Ordenación.
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 200', function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 4000

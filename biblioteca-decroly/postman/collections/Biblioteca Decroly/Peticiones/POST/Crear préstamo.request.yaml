@@ -1,0 +1,21 @@
+$kind: http-request
+description: El libro debe existir, tener ejemplares disponibles y el socio no debe haber alcanzado el máximo de préstamos activos.
+url: ""
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "libroId": "{{libroId}}",
+      "nombreSocio": "Lucía Pérez"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 201', function () {
+          pm.response.to.have.status(201);
+      });
+    language: text/javascript
+order: 2000

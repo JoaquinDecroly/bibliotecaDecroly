@@ -1,0 +1,25 @@
+$kind: http-request
+description: Modifica el libro identificado por libroId. Usa un ISBN único.
+url: ""
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "isbn": "{{isbnNuevo}}",
+      "titulo": "Libro de prueba Postman",
+      "autor": "Autor de prueba",
+      "anioPublicacion": 2020,
+      "ejemplares": 2,
+      "categoriaId": "{{categoriaId}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 200', function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 2000

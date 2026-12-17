@@ -1,0 +1,21 @@
+$kind: http-request
+description: "Esperado: 404. libroInexistenteId debe ser un ID que no exista."
+url: ""
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "libroId": "{{libroInexistenteId}}",
+      "nombreSocio": "Socio de prueba"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 404', function () {
+          pm.response.to.have.status(404);
+      });
+    language: text/javascript
+order: 1000

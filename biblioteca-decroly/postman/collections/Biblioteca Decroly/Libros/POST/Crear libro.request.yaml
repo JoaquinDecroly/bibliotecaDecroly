@@ -1,0 +1,25 @@
+$kind: http-request
+description: Cuerpo de ejemplo para crear un libro. isbnNuevo debe ser único y categoriaId debe existir.
+url: ""
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "isbn": "{{isbnNuevo}}",
+      "titulo": "Libro de prueba Postman",
+      "autor": "Autor de prueba",
+      "anioPublicacion": 2020,
+      "ejemplares": 2,
+      "categoriaId": "{{categoriaId}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 201', function () {
+          pm.response.to.have.status(201);
+      });
+    language: text/javascript
+order: 2000

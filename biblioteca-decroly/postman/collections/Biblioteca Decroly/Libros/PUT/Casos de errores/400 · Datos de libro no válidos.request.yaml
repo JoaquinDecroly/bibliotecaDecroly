@@ -1,0 +1,25 @@
+$kind: http-request
+description: "Esperado: 400. Incluye varios campos no válidos."
+url: ""
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "isbn": "123",
+      "titulo": "",
+      "autor": "",
+      "anioPublicacion": 2020,
+      "ejemplares": 0,
+      "categoriaId": "{{categoriaId}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 400', function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 2000

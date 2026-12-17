@@ -1,0 +1,21 @@
+$kind: http-request
+description: nombreCategoriaNueva debe ser único.
+url: ""
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "{{nombreCategoriaNueva}}",
+      "descripcion": "Categoría de prueba creada desde Postman"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 201', function () {
+          pm.response.to.have.status(201);
+      });
+    language: text/javascript
+order: 2000

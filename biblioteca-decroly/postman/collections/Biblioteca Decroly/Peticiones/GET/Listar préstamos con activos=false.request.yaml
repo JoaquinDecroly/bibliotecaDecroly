@@ -1,0 +1,22 @@
+$kind: http-request
+description: Variante para comprobar el comportamiento de activos=false en tu controlador.
+url: ?activos=false&pagina=0&tamano=5
+method: GET
+queryParams:
+  - key: activos
+    value: "false"
+    description: Según la lógica del controlador actual, false no activa el filtro y devuelve todos.
+  - key: pagina
+    value: "0"
+    description: Primera página.
+  - key: tamano
+    value: "5"
+    description: Elementos por página.
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 200', function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 4000

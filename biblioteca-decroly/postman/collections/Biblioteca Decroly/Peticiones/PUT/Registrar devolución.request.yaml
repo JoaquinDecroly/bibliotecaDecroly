@@ -1,0 +1,12 @@
+$kind: http-request
+description: Registra la devolución del préstamo indicado. Debe existir y seguir activo.
+url: ""
+method: PUT
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 200', function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 2000

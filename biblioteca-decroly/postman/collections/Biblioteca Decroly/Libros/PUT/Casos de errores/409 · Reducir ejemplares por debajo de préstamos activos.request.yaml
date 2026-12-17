@@ -1,0 +1,25 @@
+$kind: http-request
+description: "Esperado: 409. libroId debe identificar un libro con préstamos activos; el número de ejemplares propuesto debe ser inferior al número de préstamos activos."
+url: ""
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "isbn": "{{isbnLibroConPrestamos}}",
+      "titulo": "Libro con préstamos activos",
+      "autor": "Autor de prueba",
+      "anioPublicacion": 2020,
+      "ejemplares": 0,
+      "categoriaId": "{{categoriaId}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Estado HTTP esperado: 409', function () {
+          pm.response.to.have.status(409);
+      });
+    language: text/javascript
+order: 4000
